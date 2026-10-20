@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4d45">
+<title>Thực đơn Nhân viên</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap">
+<style>
+/* Layout: một cột kiểu tờ thực đơn in (khung viền vàng đôi), dải ngày cuộn ngang ở trên, phiếu đánh giá trượt từ dưới lên */
+:root{
+  --paper:#ffffff; --ground:#f5f3ee; --ink:#1f4d45; --ink-soft:#4f5b58; --muted:#7a817e;
+  --gold:#a07a2c; --gold-soft:#e9dcc0; --line:#ddd6c6; --chip:#f1ede4;
+  --good:#1e7b4f; --bad:#b3261e; --star:#c99a2e;
+  --f-display:"Cormorant Garamond","Cormorant",Georgia,"Times New Roman",serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --radius:14px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#18211f; --ground:#101715; --ink:#cfe3dc; --ink-soft:#b5c1bd; --muted:#8e9a96;
+  --gold:#d2ad62; --gold-soft:#3d3524; --line:#2f3a37; --chip:#222d2a;
+  --good:#5cc48f; --bad:#ef8a80; --star:#e0b552; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#18211f; --ground:#101715; --ink:#cfe3dc; --ink-soft:#b5c1bd; --muted:#8e9a96;
+  --gold:#d2ad62; --gold-soft:#3d3524; --line:#2f3a37; --chip:#222d2a;
+  --good:#5cc48f; --bad:#ef8a80; --star:#e0b552; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink-soft);font:15px/1.5 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+.eyebrow{font-size:11.5px;font-weight:600;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
+header{text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:8px}
+header h1{margin:0;font:600 clamp(40px,11vw,56px)/1.02 var(--f-display);color:var(--ink);text-wrap:balance}
+header .unit{font-size:12.5px;color:var(--muted)}
+.orn{display:flex;align-items:center;gap:10px;margin:8px 0 2px}
+.orn i{width:56px;height:1px;background:var(--gold)}
+.orn b{width:9px;height:9px;border:1.4px solid var(--gold);transform:rotate(45deg)}
+
+.weeknav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.weeknav .lbl{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.weeknav button{border:1px solid var(--line);background:var(--paper);border-radius:999px;width:34px;height:34px;display:grid;place-items:center;color:var(--ink)}
+.weeknav button:disabled{opacity:.35;cursor:default}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:8px 0 7px;display:flex;flex-direction:column;align-items:center;gap:1px;position:relative;min-width:0}
+.day .dw{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.day .dn{font:600 20px/1.1 var(--f-display);color:var(--ink);font-variant-numeric:tabular-nums}
+.day.empty{opacity:.45}
+.day.today .dw{color:var(--gold)}
+.day.today::after{content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.day.special::before{content:"";position:absolute;top:5px;right:6px;width:6px;height:6px;transform:rotate(45deg);background:var(--gold)}
+.day[aria-pressed="true"]{background:var(--ink);border-color:var(--ink)}
+.day[aria-pressed="true"] .dw,.day[aria-pressed="true"] .dn{color:var(--paper)}
+.day[aria-pressed="true"].today::after{background:var(--paper)}
+
+.meals{display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:4px;gap:4px}
+.meals button{border:0;background:transparent;border-radius:999px;padding:8px 6px;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+.meals b{font-weight:600;color:var(--ink);font-size:15px}
+.meals small{font-size:11.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.meals button[aria-pressed="true"]{background:var(--gold-soft)}
+.meals .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:6px;vertical-align:1px}
+
+.card{background:var(--paper);border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:-7px;border-radius:4px;padding:30px 22px 26px;text-align:center;display:flex;flex-direction:column;gap:20px}
+.card .date{font-size:13.5px;letter-spacing:.06em;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.theme{display:flex;flex-direction:column;align-items:center;gap:6px}
+.theme .tag{font-size:11px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold);padding:4px 12px;border-radius:999px}
+.theme h2{margin:0;font:italic 500 24px/1.2 var(--f-display);color:var(--ink);text-wrap:balance}
+.group{display:flex;flex-direction:column;gap:12px}
+.group h3{margin:0}
+.dish{display:flex;flex-direction:column;gap:2px}
+.dish .vn{font:600 clamp(24px,6.6vw,30px)/1.15 var(--f-display);color:var(--ink);text-wrap:balance}
+.dish .en{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.dish .star{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.sign{display:flex;align-items:center;justify-content:center;gap:12px;font:italic 500 18px var(--f-display);color:var(--ink-soft)}
+.sign i{width:40px;height:1px;background:var(--gold)}
+.nomenu{padding:18px 0;color:var(--muted)}
+.nomenu b{display:block;font:600 24px var(--f-display);color:var(--ink);margin-bottom:4px}
+
+.rate{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.btn{border:0;border-radius:12px;background:var(--ink);color:var(--paper);padding:14px 18px;font-weight:600;font-size:15.5px}
+.btn:disabled{background:var(--line);color:var(--muted);cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.hint{font-size:12.5px;color:var(--muted);text-align:center}
+.done{font-size:13px;color:var(--good);text-align:center;font-weight:500}
+.meta{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);text-align:center}
+.preview{font-size:12px;background:var(--gold-soft);color:var(--ink);border-radius:10px;padding:8px 12px;text-align:center}
+
+/* Phiếu đánh giá */
+.sheet-bg{position:fixed;inset:0;background:rgba(10,20,18,.45);z-index:30;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:20px 20px 0 0;
+  padding:18px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;gap:18px;animation:up .22s ease-out}
+@keyframes up{from{transform:translateY(24px);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sheet-h h2{margin:0;font:600 26px/1.1 var(--f-display);color:var(--ink)}
+.sheet-h p{margin:2px 0 0;font-size:13px;color:var(--muted)}
+.x{border:0;background:var(--chip);border-radius:50%;width:34px;height:34px;flex:none;font-size:18px;line-height:1;color:var(--ink)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;min-width:0}
+legend{padding:0;margin-bottom:8px;font-weight:600;color:var(--ink);font-size:14.5px}
+legend small{font-weight:400;color:var(--muted)}
+.stars{display:flex;gap:4px}
+.stars button{border:0;background:none;padding:2px;line-height:0}
+.stars svg{width:38px;height:38px}
+.stars.sm svg{width:26px;height:26px}
+.stars path{fill:none;stroke:var(--line);stroke-width:1.6}
+.stars button.on path{fill:var(--star);stroke:var(--star)}
+.big{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.big .say{font-size:13.5px;color:var(--ink-soft);min-height:1.5em}
+.crit{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.crit:last-child{border-bottom:0}
+.crit span{font-size:14px;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:7px 12px;font-size:13.5px;color:var(--ink-soft);text-align:left}
+.chips button.like{background:color-mix(in srgb,var(--good) 14%,var(--paper));border-color:var(--good);color:var(--good)}
+.chips button.dislike{background:color-mix(in srgb,var(--bad) 12%,var(--paper));border-color:var(--bad);color:var(--bad)}
+.chip-help{font-size:12.5px;color:var(--muted);margin:-2px 0 2px}
+label.f{display:flex;flex-direction:column;gap:5px;font-size:13.5px;font-weight:500;color:var(--ink)}
+label.f input,label.f textarea{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 12px;font-size:15px;width:100%}
+label.f textarea{min-height:84px;resize:vertical}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.row2{grid-template-columns:1fr}}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.err{color:var(--bad);font-size:13.5px}
+.thanks{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:20px 0 6px}
+.thanks h2{margin:0;font:600 30px var(--f-display);color:var(--ink)}
+@media (max-width:380px){.day .dn{font-size:18px}.day .dw{font-size:10px}.days{gap:4px}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow" id="kitchen">Bộ phận Bếp</div>
+    <h1 id="title">Thực đơn nhân viên</h1>
+    <div class="unit" id="unit"></div>
+    <div class="orn" aria-hidden="true"><i></i><b></b><i></i></div>
+  </header>
+
+  <div class="preview" id="previewNote" hidden>Bản xem trước: thực đơn mẫu tuần 19–25/10/2026, đánh giá gửi thử không được lưu.</div>
+
+  <div class="weeknav">
+    <button id="prevW" aria-label="Tuần trước">‹</button>
+    <span class="lbl" id="weekLbl"></span>
+    <button id="nextW" aria-label="Tuần sau">›</button>
+  </div>
+  <div class="days" id="days" role="group" aria-label="Chọn ngày"></div>
+  <div class="meals" id="meals" role="group" aria-label="Chọn bữa"></div>
+
+  <article class="card" id="card" aria-live="polite"></article>
+
+  <div class="rate" id="rate"></div>
+
+  <div class="meta" id="meta"></div>
+</div>
+
+<div class="sheet-bg" id="sheetBg" hidden>
+  <form class="sheet" id="sheet" novalidate></form>
+</div>
+
+<script>
+/* ====== CẤU HÌNH ======
+   Dán URL ứng dụng web Apps Script vào giữa hai dấu nháy.
+   Để trống: trang chạy chế độ xem trước bằng thực đơn mẫu bên dưới. */
+const API_URL = 'https://script.google.com/macros/s/AKfycbym9ZN6Hk51WQmhQkSRgG2VyPLedg6i0wx8WkKpUsjAUO9XucAK3qx-uSuyHxGlXfzn/exec';
+
+const SAMPLE = {"ok": true, "settings": {"TEN_DON_VI": "Bệnh viện Đa khoa Quốc tế Vinmec Ocean Park 2", "TEN_BEP": "Bộ phận Bếp", "TIEU_DE": "Thực đơn nhân viên", "GIO_TRUA": "11:00 – 13:30", "GIO_TOI": "17:30 – 19:30", "NOI_PHUC_VU": "", "LOI_CHAO": "Chúc anh chị ngon miệng!", "HOTLINE": "", "SO_NGAY_DANH_GIA": "2"}, "criteria": ["Hương vị", "Đa dạng món", "Định lượng", "Nhiệt độ món ăn", "Vệ sinh", "Thái độ phục vụ"], "items": [{"date": "2026-10-19", "meal": "Trưa", "cat": "Món mặn", "name": "Thịt heo nướng mật ong", "en": "Honey Grilled Pork", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Trưa", "cat": "Món mặn", "name": "Trứng hấp", "en": "Steamed Eggs", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Trưa", "cat": "Món rau", "name": "Rau muống xào tỏi", "en": "Stir-fried Water Spinach with Garlic", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Trưa", "cat": "Món canh", "name": "Canh rau luộc", "en": "Vegetable Broth", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Trưa", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Trưa", "cat": "Tráng miệng", "name": "Ổi", "en": "Guava", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Món mặn", "name": "Thịt heo nướng mật ong", "en": "Honey Grilled Pork", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Món mặn", "name": "Trứng hấp", "en": "Steamed Eggs", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Món rau", "name": "Rau muống xào tỏi", "en": "Stir-fried Water Spinach with Garlic", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Món canh", "name": "Canh rau luộc", "en": "Vegetable Broth", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-19", "meal": "Tối", "cat": "Tráng miệng", "name": "Ổi", "en": "Guava", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Món chính", "name": "Cơm gà New Zealand", "en": "New Zealand Chicken Rice", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Món chính", "name": "Cá hồi sốt Teriyaki", "en": "Teriyaki Glazed Salmon", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Món gỏi", "name": "Gỏi gà hoa chuối", "en": "Chicken & Banana Blossom Salad", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Món canh", "name": "Canh bí xanh", "en": "Winter Melon Soup", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Tráng miệng", "name": "Bánh chuối", "en": "Banana Cake", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Trưa", "cat": "Tráng miệng", "name": "Chè đỗ xanh cốt dừa", "en": "Mung Bean Sweet Soup with Coconut Cream", "theme": "Thực đơn đặc biệt ngày 20/10", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Món mặn", "name": "Cơm gà", "en": "Chicken Rice", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Món mặn", "name": "Cá hồi sốt Teriyaki", "en": "Teriyaki Glazed Salmon", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Món rau", "name": "Salad dưa leo", "en": "Cucumber Salad", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Món canh", "name": "Canh bí xanh", "en": "Winter Melon Soup", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Tráng miệng", "name": "Bánh chuối", "en": "Banana Cake", "theme": "", "star": false}, {"date": "2026-10-20", "meal": "Tối", "cat": "Tráng miệng", "name": "Chè đỗ xanh cốt dừa", "en": "Mung Bean Sweet Soup with Coconut Cream", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Trưa", "cat": "Món mặn", "name": "Bò hầm rau củ", "en": "Beef & Vegetable Stew", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Trưa", "cat": "Món mặn", "name": "Đậu chiên giòn", "en": "Crispy Fried Tofu", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Trưa", "cat": "Món rau", "name": "Rau cải luộc", "en": "Boiled Mustard Greens", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Trưa", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Trưa", "cat": "Tráng miệng", "name": "Dưa hấu", "en": "Watermelon", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Tối", "cat": "Món mặn", "name": "Bò hầm rau củ", "en": "Beef & Vegetable Stew", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Tối", "cat": "Món mặn", "name": "Đậu chiên giòn", "en": "Crispy Fried Tofu", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Tối", "cat": "Món rau", "name": "Rau cải luộc", "en": "Boiled Mustard Greens", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Tối", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-21", "meal": "Tối", "cat": "Tráng miệng", "name": "Dưa hấu", "en": "Watermelon", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Món mặn", "name": "Chả lá lốt", "en": "Minced Pork in Betel Leaves", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Món mặn", "name": "Cá hấp xì dầu", "en": "Steamed Fish with Soy Sauce", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Món rau", "name": "Bắp cải luộc", "en": "Boiled Cabbage", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Món canh", "name": "Canh chua nấu thịt", "en": "Sour Soup with Pork", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Trưa", "cat": "Tráng miệng", "name": "Chuối", "en": "Banana", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Món mặn", "name": "Chả lá lốt", "en": "Minced Pork in Betel Leaves", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Món mặn", "name": "Cá hấp xì dầu", "en": "Steamed Fish with Soy Sauce", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Món rau", "name": "Bắp cải luộc", "en": "Boiled Cabbage", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Món canh", "name": "Canh chua nấu thịt", "en": "Sour Soup with Pork", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-22", "meal": "Tối", "cat": "Tráng miệng", "name": "Chuối", "en": "Banana", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Trưa", "cat": "Món chính", "name": "Bánh cuốn, giò chả", "en": "Steamed Rice Rolls with Vietnamese Pork Sausage", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Trưa", "cat": "Món chính", "name": "Xôi lạc muối vừng", "en": "Sticky Rice with Peanuts & Sesame Salt", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Trưa", "cat": "Món kèm", "name": "Dưa góp", "en": "Pickled Vegetables", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Trưa", "cat": "Tráng miệng", "name": "Yakult", "en": "Yakult", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Tối", "cat": "Món chính", "name": "Bánh cuốn, giò chả", "en": "Steamed Rice Rolls with Vietnamese Pork Sausage", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Tối", "cat": "Món chính", "name": "Xôi lạc muối vừng", "en": "Sticky Rice with Peanuts & Sesame Salt", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Tối", "cat": "Món kèm", "name": "Dưa góp", "en": "Pickled Vegetables", "theme": "", "star": false}, {"date": "2026-10-23", "meal": "Tối", "cat": "Tráng miệng", "name": "Yakult", "en": "Yakult", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Món mặn", "name": "Thịt chân giò luộc", "en": "Boiled Pork Knuckle", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Món mặn", "name": "Tôm rang lá chanh", "en": "Shrimp Stir-fried with Lime Leaves", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Món rau", "name": "Rau muống luộc", "en": "Boiled Water Spinach", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Món canh", "name": "Canh sấu chua", "en": "Sour Dracontomelon Soup", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Trưa", "cat": "Tráng miệng", "name": "Chuối", "en": "Banana", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Món mặn", "name": "Thịt chân giò luộc", "en": "Boiled Pork Knuckle", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Món mặn", "name": "Tôm rang lá chanh", "en": "Shrimp Stir-fried with Lime Leaves", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Món rau", "name": "Rau muống luộc", "en": "Boiled Water Spinach", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Món canh", "name": "Canh sấu chua", "en": "Sour Dracontomelon Soup", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-24", "meal": "Tối", "cat": "Tráng miệng", "name": "Chuối", "en": "Banana", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Món mặn", "name": "Gà xào thập cẩm", "en": "Stir-fried Chicken with Mixed Vegetables", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Món mặn", "name": "Giò rim tiêu", "en": "Pork Sausage Braised with Black Pepper", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Món rau", "name": "Rau củ luộc", "en": "Boiled Mixed Vegetables", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Món canh", "name": "Canh trứng", "en": "Egg Drop Soup", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Trưa", "cat": "Tráng miệng", "name": "Thanh long", "en": "Dragon Fruit", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Món mặn", "name": "Gà xào thập cẩm", "en": "Stir-fried Chicken with Mixed Vegetables", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Món mặn", "name": "Giò rim tiêu", "en": "Pork Sausage Braised with Black Pepper", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Món rau", "name": "Rau củ luộc", "en": "Boiled Mixed Vegetables", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Món canh", "name": "Canh trứng", "en": "Egg Drop Soup", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Cơm", "name": "Cơm trắng", "en": "Steamed Rice", "theme": "", "star": false}, {"date": "2026-10-25", "meal": "Tối", "cat": "Tráng miệng", "name": "Thanh long", "en": "Dragon Fruit", "theme": "", "star": false}]};
+
+const CAT_EN = {'Món chính':'Main course','Món mặn':'Main dishes','Món rau':'Vegetables','Món gỏi':'Salad','Món canh':'Soup','Cơm':'Rice','Tráng miệng':'Dessert','Món kèm':'Side'};
+const CAT_ORDER = ['Món chính','Món mặn','Món gỏi','Món rau','Món kèm','Món canh','Cơm','Tráng miệng'];
+const DOW = ['CN','T2','T3','T4','T5','T6','T7'];
+const DOW_LONG = ['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const STAR_SAY = ['', 'Rất không hài lòng', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" stroke-linejoin="round"/></svg>';
+
+const store = {
+  get(k){ try { return localStorage.getItem('tdnv_'+k); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem('tdnv_'+k, v); } catch(e){} }
+};
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let DATA = null;            // {settings, criteria, items, today}
+let state = { date:null, meal:null, weekStart:null };
+
+/* ---- giờ Việt Nam ---- */
+function vnNow(){
+  const p = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date());
+  const g = t => p.find(x => x.type === t).value;
+  return { date:`${g('year')}-${g('month')}-${g('day')}`, mins: +g('hour')*60 + +g('minute') };
+}
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y,m-1,d)); };
+const iso = d => d.toISOString().slice(0,10);
+const addD = (s,n) => { const d = parseD(s); d.setUTCDate(d.getUTCDate()+n); return iso(d); };
+const monday = s => { const wd = parseD(s).getUTCDay(); return addD(s, wd === 0 ? -6 : 1 - wd); };
+const dmy = s => { const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; };
+const dm = s => { const [,m,d] = s.split('-'); return `${d}/${m}`; };
+const daysBetween = (a,b) => Math.round((parseD(b) - parseD(a)) / 864e5);
+function parseRange(t){ // "11:00 – 13:30" -> [660, 810]
+  const m = String(t||'').match(/(\d{1,2})[:h](\d{2})\D+(\d{1,2})[:h](\d{2})/);
+  return m ? [m[1]*60 + +m[2], m[3]*60 + +m[4]] : null;
+}
+function mealTime(meal){ return (DATA.settings || {})[meal === 'Trưa' ? 'GIO_TRUA' : 'GIO_TOI'] || ''; }
+
+/* ---- tải dữ liệu ---- */
+async function load(){
+  if (!API_URL){
+    DATA = SAMPLE; $('previewNote').hidden = false; start(); return;
+  }
+  try{
+    const r = await fetch(API_URL + '?action=menu', {cache:'no-store'});
+    const j = await r.json();
+    if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ');
+    DATA = j;
+  }catch(e){
+    $('card').innerHTML = `<div class="nomenu"><b>Chưa tải được thực đơn</b>Kiểm tra kết nối mạng rồi tải lại trang.</div>`;
+    return;
+  }
+  start();
+}
+
+function itemsFor(date, meal){ return DATA.items.filter(i => i.date === date && (!meal || i.meal === meal)); }
+function datesWithMenu(){ return [...new Set(DATA.items.map(i => i.date))].sort(); }
+
+function start(){
+  const s = DATA.settings || {};
+  if (s.TEN_BEP) $('kitchen').textContent = s.TEN_BEP;
+  if (s.TIEU_DE) { $('title').textContent = s.TIEU_DE; }
+  $('unit').textContent = s.TEN_DON_VI || '';
+  const now = vnNow();
+  const ds = datesWithMenu();
+  if (state.date && ds.includes(state.date)) { render(); return; }  // tải lại: giữ ngày/bữa đang xem
+  // Ngày mặc định: hôm nay nếu có thực đơn, không thì ngày gần nhất phía sau, cuối cùng là ngày gần nhất phía trước
+  let d = ds.includes(now.date) ? now.date : (ds.find(x => x > now.date) || ds[ds.length-1] || now.date);
+  state.date = d; state.weekStart = monday(d);
+  // Bữa mặc định: sau giờ kết thúc bữa trưa thì chọn bữa tối
+  const tr = parseRange(mealTime('Trưa'));
+  state.meal = (d === now.date && tr && now.mins > tr[1]) ? 'Tối' : 'Trưa';
+  if (!itemsFor(d, state.meal).length && itemsFor(d, 'Tối').length) state.meal = 'Tối';
+  render();
+}
+
+/* ---- vẽ trang ---- */
+function render(){ renderWeek(); renderMeals(); renderCard(); renderRate(); renderMeta(); }
+
+function renderWeek(){
+  const now = vnNow(), ds = datesWithMenu(), ws = state.weekStart;
+  $('weekLbl').textContent = `Tuần ${dm(ws)} – ${dm(addD(ws,6))}`;
+  $('prevW').disabled = !ds.some(x => x < ws);
+  $('nextW').disabled = !ds.some(x => x > addD(ws,6));
+  let h = '';
+  for (let i=0;i<7;i++){
+    const d = addD(ws,i), it = itemsFor(d), wd = parseD(d).getUTCDay();
+    const cls = ['day', it.length ? '' : 'empty', d === now.date ? 'today' : '', it.some(x => x.theme) ? 'special' : ''].join(' ');
+    h += `<button class="${cls}" data-d="${d}" aria-pressed="${d === state.date}" aria-label="${DOW_LONG[wd]} ${dmy(d)}${it.some(x=>x.theme)?', thực đơn đặc biệt':''}"><span class="dw">${DOW[wd]}</span><span class="dn">${d.slice(8)}</span></button>`;
+  }
+  $('days').innerHTML = h;
+}
+
+function renderMeals(){
+  const now = vnNow();
+  $('meals').innerHTML = ['Trưa','Tối'].map(m => {
+    const r = parseRange(mealTime(m));
+    const live = state.date === now.date && r && now.mins >= r[0] && now.mins <= r[1];
+    return `<button data-m="${m}" aria-pressed="${m === state.meal}"><b>${live ? '<span class="live" title="Đang phục vụ"></span>' : ''}Bữa ${m.toLowerCase()}</b><small>${esc(mealTime(m)) || '&nbsp;'}</small></button>`;
+  }).join('');
+}
+
+function renderCard(){
+  const its = itemsFor(state.date, state.meal);
+  const wd = parseD(state.date).getUTCDay();
+  let h = `<div class="date">${DOW_LONG[wd]}, ngày ${dmy(state.date).replace(/\//g,' / ')}</div>`;
+  if (!its.length){
+    h += `<div class="nomenu"><b>Chưa có thực đơn</b>Bếp chưa cập nhật bữa ${state.meal.toLowerCase()} ngày này.</div>`;
+    $('card').innerHTML = h; return;
+  }
+  const theme = its.find(i => i.theme);
+  if (theme) h += `<div class="theme"><span class="tag">Ngày đặc biệt</span><h2>${esc(theme.theme)}</h2></div>`;
+  const cats = [...new Set(its.map(i => i.cat))].sort((a,b) => {
+    const ia = CAT_ORDER.indexOf(a), ib = CAT_ORDER.indexOf(b);
+    return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+  });
+  for (const c of cats){
+    h += `<section class="group"><h3 class="eyebrow">${esc(c)}${CAT_EN[c] ? ' · ' + CAT_EN[c] : ''}</h3>`;
+    for (const i of its.filter(x => x.cat === c)){
+      h += `<div class="dish">${i.star ? '<span class="star">◆ Món nổi bật</span>' : ''}<span class="vn">${esc(i.name)}</span>${i.en ? `<span class="en">${esc(i.en)}</span>` : ''}</div>`;
+    }
+    h += `</section>`;
+  }
+  h += `<div class="sign"><i></i>${esc((DATA.settings||{}).LOI_CHAO || 'Chúc anh chị ngon miệng!')}<i></i></div>`;
+  $('card').innerHTML = h;
+}
+
+function canRate(){
+  const its = itemsFor(state.date, state.meal);
+  if (!its.length) return {ok:false, why:''};
+  if (!API_URL) return {ok:true};
+  const now = vnNow(), back = daysBetween(state.date, now.date);
+  const maxBack = Number((DATA.settings||{}).SO_NGAY_DANH_GIA || 2);
+  if (back < 0) return {ok:false, why:`Mở đánh giá khi bữa ${state.meal.toLowerCase()} ngày ${dm(state.date)} bắt đầu.`};
+  if (back > maxBack) return {ok:false, why:'Bữa này đã qua hạn đánh giá.'};
+  const r = parseRange(mealTime(state.meal));
+  if (back === 0 && r && now.mins < r[0]) {
+    const hh = String(Math.floor(r[0]/60)).padStart(2,'0'), mm = String(r[0]%60).padStart(2,'0');
+    return {ok:false, why:`Mở đánh giá từ ${hh}:${mm} hôm nay.`};
+  }
+  return {ok:true};
+}
+
+function renderRate(){
+  const c = canRate(), key = `rated_${state.date}_${state.meal}`;
+  let h = '';
+  if (store.get(key)) h += `<div class="done">✓ Anh/chị đã đánh giá bữa này. Cảm ơn góp ý!</div>`;
+  if (c.ok || c.why){
+    h += `<button class="btn${store.get(key) ? ' ghost' : ''}" id="openRate" ${c.ok ? '' : 'disabled'}>${store.get(key) ? 'Gửi thêm góp ý' : `Đánh giá bữa ${state.meal.toLowerCase()} ${dm(state.date)}`}</button>`;
+    if (c.why) h += `<div class="hint">${esc(c.why)}</div>`;
+    else h += `<div class="hint">Mất khoảng 30 giây. Không bắt buộc ghi tên.</div>`;
+  }
+  $('rate').innerHTML = h;
+}
+
+function renderMeta(){
+  const s = DATA.settings || {};
+  let h = '';
+  if (s.NOI_PHUC_VU) h += `<span>Phục vụ tại: ${esc(s.NOI_PHUC_VU)}</span>`;
+  if (s.HOTLINE) h += `<span>Góp ý nhanh cho bếp: <b>${esc(s.HOTLINE)}</b></span>`;
+  $('meta').innerHTML = h;
+}
+
+/* ---- điều hướng ---- */
+$('days').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  state.date = b.dataset.d;
+  if (!itemsFor(state.date, state.meal).length && itemsFor(state.date).length) state.meal = itemsFor(state.date)[0].meal;
+  render();
+});
+$('meals').addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (!b) return;
+  state.meal = b.dataset.m; render();
+});
+function shiftWeek(n){
+  state.weekStart = addD(state.weekStart, 7*n);
+  const ds = datesWithMenu().filter(d => d >= state.weekStart && d <= addD(state.weekStart,6));
+  state.date = ds[0] || state.weekStart; render();
+}
+$('prevW').onclick = () => shiftWeek(-1);
+$('nextW').onclick = () => shiftWeek(1);
+$('rate').addEventListener('click', e => { if (e.target.id === 'openRate') openSheet(); });
+
+/* ---- phiếu đánh giá ---- */
+let form = null;
+function starRow(name, size){
+  return `<div class="stars ${size||''}" data-name="${esc(name)}" role="radiogroup" aria-label="${esc(name)}">` +
+    [1,2,3,4,5].map(n => `<button type="button" data-v="${n}" role="radio" aria-checked="false" aria-label="${n} sao">${STAR_SVG}</button>`).join('') + `</div>`;
+}
+function openSheet(){
+  const its = itemsFor(state.date, state.meal);
+  const dishes = [...new Set(its.map(i => i.name))].filter(n => !/^cơm trắng$/i.test(n));
+  const crit = DATA.criteria || [];
+  form = { overall:0, criteria:{}, mark:{} };
+  $('sheet').innerHTML = `
+    <div class="sheet-h"><div><h2>Đánh giá bữa ${state.meal.toLowerCase()}</h2><p>${DOW_LONG[parseD(state.date).getUTCDay()]}, ${dmy(state.date)}</p></div>
+      <button type="button" class="x" id="closeSheet" aria-label="Đóng">×</button></div>
+    <fieldset><legend>Anh/chị hài lòng với bữa ăn này ở mức nào?</legend>
+      <div class="big">${starRow('__overall')}<span class="say" id="say"></span></div></fieldset>
+    ${crit.length ? `<fieldset><legend>Chấm từng tiêu chí <small>(không bắt buộc)</small></legend>
+      ${crit.map(c => `<div class="crit"><span>${esc(c)}</span>${starRow(c,'sm')}</div>`).join('')}</fieldset>` : ''}
+    ${dishes.length ? `<fieldset><legend>Món ăn <small>(không bắt buộc)</small></legend>
+      <p class="chip-help">Chạm 1 lần: ngon 👍 · chạm 2 lần: chưa hài lòng 👎 · chạm lần 3: bỏ chọn</p>
+      <div class="chips" id="chips">${dishes.map(d => `<button type="button" data-dish="${esc(d)}">${esc(d)}</button>`).join('')}</div></fieldset>` : ''}
+    <label class="f" for="fComment">Góp ý cho bếp <textarea id="fComment" maxlength="1000" placeholder="Món nào nên giữ, nên đổi, độ mặn nhạt, khẩu phần…"></textarea></label>
+    <div class="row2">
+      <label class="f" for="fDept">Khoa / phòng <input id="fDept" maxlength="80" autocomplete="organization" placeholder="Không bắt buộc"></label>
+      <label class="f" for="fName">Tên <input id="fName" maxlength="80" autocomplete="name" placeholder="Không bắt buộc"></label>
+    </div>
+    <div class="hp" aria-hidden="true"><label>Website <input id="fWeb" tabindex="-1" autocomplete="off"></label></div>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn" type="submit" id="send">Gửi đánh giá</button>`;
+  $('fDept').value = store.get('dept') || '';
+  $('fName').value = store.get('name') || '';
+  $('sheetBg').hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('sheet').querySelector('.stars button')?.focus(), 50);
+}
+function closeSheet(){ $('sheetBg').hidden = true; document.body.style.overflow = ''; }
+$('sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg' || e.target.id === 'closeSheet' || e.target.id === 'closeThanks') closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('sheetBg').hidden) closeSheet(); });
+$('sheet').addEventListener('click', e => {
+  const sb = e.target.closest('.stars button');
+  if (sb){
+    const grp = sb.parentElement, v = +sb.dataset.v, name = grp.dataset.name;
+    const cur = name === '__overall' ? form.overall : (form.criteria[name] || 0);
+    const nv = (name !== '__overall' && cur === v) ? 0 : v;   // chạm lại sao đang chọn để bỏ chấm tiêu chí
+    if (name === '__overall'){ form.overall = nv; $('say').textContent = STAR_SAY[nv]; $('err').textContent = ''; }
+    else form.criteria[name] = nv;
+    grp.querySelectorAll('button').forEach(b => { const on = +b.dataset.v <= nv; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.v === nv)); });
+    return;
+  }
+  const ch = e.target.closest('[data-dish]');
+  if (ch){
+    const d = ch.dataset.dish, cur = form.mark[d] || 0, nv = (cur + 1) % 3;
+    form.mark[d] = nv;
+    ch.className = nv === 1 ? 'like' : nv === 2 ? 'dislike' : '';
+    ch.textContent = (nv === 1 ? '👍 ' : nv === 2 ? '👎 ' : '') + d;
+  }
+});
+function deviceId(){
+  let id = store.get('dev');
+  if (!id){ id = Math.random().toString(36).slice(2,10); store.set('dev', id); }
+  return id;
+}
+$('sheet').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!form || $('sheet').querySelector('.thanks')) return;
+  if (!form.overall){ $('err').textContent = 'Chọn số sao ở câu đầu tiên trước khi gửi.'; return; }
+  const crit = {}; for (const [k,v] of Object.entries(form.criteria)) if (v) crit[k] = v;
+  const payload = {
+    date: state.date, meal: state.meal, overall: form.overall, criteria: crit,
+    liked: Object.keys(form.mark).filter(k => form.mark[k] === 1),
+    disliked: Object.keys(form.mark).filter(k => form.mark[k] === 2),
+    comment: $('fComment').value.trim(), dept: $('fDept').value.trim(), name: $('fName').value.trim(),
+    website: $('fWeb').value, device: deviceId()
+  };
+  store.set('dept', payload.dept); store.set('name', payload.name);
+  const btn = $('send'); btn.disabled = true; btn.textContent = 'Đang gửi…';
+  try{
+    if (API_URL){
+      const r = await fetch(API_URL, {method:'POST', body: JSON.stringify(payload)});
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.error || 'Không gửi được');
+    } else {
+      await new Promise(r => setTimeout(r, 500));
+    }
+    store.set(`rated_${state.date}_${state.meal}`, '1');
+    $('sheet').innerHTML = `<div class="thanks"><div class="eyebrow">Đã gửi</div><h2>Cảm ơn anh/chị!</h2>
+      <p>Bếp đọc từng góp ý để điều chỉnh thực đơn những tuần sau.${API_URL ? '' : '<br><small>(Bản xem trước: đánh giá không được lưu.)</small>'}</p>
+      <button type="button" class="btn" id="closeThanks">Xem lại thực đơn</button></div>`;
+    renderRate();
+  }catch(err){
+    $('err').textContent = 'Chưa gửi được: ' + err.message + '. Kiểm tra mạng rồi bấm Gửi lại.';
+    btn.disabled = false; btn.textContent = 'Gửi lại';
+  }
+});
+
+// Tải lại thực đơn khi nhân viên quay lại tab sau một lúc
+let lastLoad = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && API_URL && Date.now() - lastLoad > 5*60e3){ lastLoad = Date.now(); load(); }
+});
+load();
+</script>
+
+</body>
+</html>
