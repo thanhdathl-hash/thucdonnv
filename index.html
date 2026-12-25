@@ -199,10 +199,35 @@ label.f textarea{min-height:84px;resize:vertical}
 .thanks{text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;padding:20px 0 6px}
 .thanks small{font-size:11px;font-weight:700;color:#B85D00;text-transform:uppercase;letter-spacing:.08em}
 .thanks h2{margin:0;font:600 28px "Lora",Georgia,serif}.thanks p{margin:0;color:#7A6A5C}
+/* màn chờ: bếp đang bày khay */
+.ld{position:fixed;inset:0;z-index:40;background:#FBF6EE;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;transition:opacity .45s ease,visibility .45s;font-family:"Be Vietnam Pro",sans-serif;color:#3A2E26}
+.ld.done{opacity:0;visibility:hidden}
+.ld .brand{text-align:center;font-size:12px;font-weight:600;color:#7A6A5C}.ld .brand b{display:block;font:600 26px "Lora",Georgia,serif;color:#3A2E26;margin-top:3px}
+.ld .tray{width:min(100%,430px)}.ld .tray.D{min-height:0;margin:0;max-width:none;padding:0;background:transparent}
+.ld .scene{margin:0;perspective:900px}.ld .scn{box-shadow:none;animation:ldBob 3.6s ease-in-out infinite}
+.ld .l4{display:none}
+.ld .scn.go .drop{animation:ldDrop .7s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes ldDrop{0%{opacity:0;transform:translateY(-70px) scale(.85)}55%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes ldBob{0%,100%{transform:rotateX(0) rotateY(-4deg)}50%{transform:rotateX(3deg) rotateY(4deg)}}
+.ld .msg{position:relative;height:20px;width:100%;text-align:center;font-size:13.5px;font-weight:600;color:#7A6A5C}
+.ld .msg span{position:absolute;left:0;right:0;opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .2s}.ld .msg span.on{opacity:1;transform:none;transition:opacity .45s .15s,transform .45s .15s}
+.ld .bar{width:min(70%,260px);height:5px;border-radius:9px;background:#EFE5D6;overflow:hidden;position:relative}
+.ld .bar i{position:absolute;inset:0;width:40%;border-radius:9px;background:linear-gradient(90deg,#E9A04C,#C65A3A);animation:ldbar 1.6s ease-in-out infinite}
+@keyframes ldbar{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+.ld .err{display:none;text-align:center;font-size:13.5px;color:#7A6A5C;max-width:30ch}.ld .err b{display:block;font:600 18px "Lora",Georgia,serif;color:#3A2E26;margin-bottom:4px}
+.ld .err button{margin-top:10px;border:0;background:#C65A3A;color:#fff;border-radius:12px;padding:9px 16px;font-weight:700}
+.ld.fail .err{display:block}.ld.fail .msg,.ld.fail .bar{display:none}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}.D .scn,.D .ly,.D .lift,.D .sweep,.D .mbar,.D .seg .pill{transition:none!important}}
 </style>
 </head>
 <body>
+<div class="ld" id="ld" role="status" aria-live="polite">
+  <div class="brand">Bếp · Vinmec OCP2<b>Khay cơm hôm nay</b></div>
+  <div class="tray D" id="ldTray"></div>
+  <div class="msg" id="ldMsg"><span class="on">Đang lấy thực đơn hôm nay…</span></div>
+  <div class="bar"><i></i></div>
+  <div class="err"><b>Chưa tải được thực đơn</b>Kiểm tra kết nối mạng rồi thử lại.<br><button type="button" id="ldRetry">Thử lại</button></div>
+</div>
 <div class="D" id="app">
   <svg class="leaf" viewBox="0 0 120 90" aria-hidden="true"><path d="M118 4C80 6 52 26 40 62" stroke="#6E8B5B" stroke-width="2" fill="none"/><ellipse cx="96" cy="10" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-30 96 10)" opacity=".85"/><ellipse cx="80" cy="18" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-40 80 18)" opacity=".85"/><ellipse cx="66" cy="28" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-50 66 28)" opacity=".85"/><ellipse cx="56" cy="40" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-60 56 40)" opacity=".85"/><ellipse cx="48" cy="52" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-70 48 52)" opacity=".85"/><ellipse cx="100" cy="20" rx="11" ry="5" fill="#A9BF8E" transform="rotate(20 100 20)" opacity=".85"/><ellipse cx="86" cy="30" rx="11" ry="5" fill="#A9BF8E" transform="rotate(10 86 30)" opacity=".85"/><ellipse cx="72" cy="42" rx="11" ry="5" fill="#A9BF8E" opacity=".85"/><ellipse cx="62" cy="56" rx="11" ry="5" fill="#A9BF8E" transform="rotate(-10 62 56)" opacity=".85"/></svg>
   <header class="hd">
@@ -652,24 +677,61 @@ const startOf = meal => { const r = parseRange(mealTime(meal)); return r ? Strin
 let DATA = null, state = { date:null, meal:'Trưa', weekStart:null, sel:null, lock:null, f:new Set(), wkStart:null };
 let CUR = [], PLAN = null;
 
-/* ---- tải dữ liệu ---- */
+/* ---- màn chờ ---- */
+const LD = { shown:0, t:0, msgT:0 };
+function loaderStart(){
+  const P = {cells:[{di:0,k:'chaca',col:'#e9a83b'},{di:1,k:'bap',col:'#f2c230',hot:1},{di:2,k:'chuoi',col:'#f2d23e'},{di:3,k:'suon',col:'#d9843a',hot:1},{di:4,k:'com',col:'#ffffff',hot:1}],
+    bowls:[{di:5,k:'rau',liq:'url(#gBroth)',hot:1}]};
+  P.cells.concat(P.bowls).forEach(c => { c.n = ''; c.kcal = null; });
+  $('ldTray').innerHTML = `<div class="scene">${sceneLayers(true, P)}</div>`;
+  const scn = $('ldTray').querySelector('.scn');
+  scn.querySelectorAll('.drop').forEach((d,i) => d.style.animationDelay = (i*380+150)+'ms');
+  const go = () => { scn.classList.remove('go'); void scn.offsetWidth; scn.classList.add('go'); };
+  go(); LD.t = setInterval(go, 3600);
+  const MSG = ['Đang lấy thực đơn hôm nay…','Bếp đang bày món vào khay…','Hâm nóng canh…','Sắp xong rồi!'], m = $('ldMsg');
+  m.innerHTML = MSG.map((t,i) => `<span class="${i?'':'on'}">${t}</span>`).join(''); let k = 0;
+  LD.msgT = setInterval(() => { const a = m.children; a[k].classList.remove('on'); k = Math.min(k+1, a.length-1); a[k].classList.add('on'); }, 1100);
+  LD.shown = performance.now();
+}
+function loaderDone(){
+  const el = $('ld'); if (el.classList.contains('done')) return;
+  const wait = Math.max(0, 1200 - (performance.now() - LD.shown));   /* chờ tối thiểu 1,2 giây để hiệu ứng không bị cắt cụt */
+  setTimeout(() => { el.classList.add('done'); clearInterval(LD.t); clearInterval(LD.msgT); setTimeout(() => { $('ldTray').innerHTML = ''; }, 500); }, wait);
+}
+
+/* ---- tải dữ liệu: hiện ngay thực đơn đã lưu trên máy, đồng thời lấy bản mới ---- */
+const CACHE_KEY = 'tdnv_menu_v2';
+const readCache = () => { try { const c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null'); return c && c.data && c.data.items ? c : null; } catch(e){ return null; } };
+const writeCache = j => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({savedAt: Date.now(), data: j})); } catch(e){} };
+let fromCache = false;
+async function fetchMenu(){
+  const r = await fetch(API_URL + '?action=menu', {cache:'no-store'});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ');
+  return j;
+}
 async function load(){
-  if (DEMO){ DATA = SAMPLE; start(); return; }
+  if (DEMO){ loaderStart(); await new Promise(r => setTimeout(r, 1500)); DATA = SAMPLE; start(); loaderDone(); return; }
+  const c = readCache();
+  if (c && !DATA){ DATA = c.data; fromCache = true; start(); $('ld').classList.add('done'); }
+  else if (!DATA) loaderStart();
   try{
-    const r = await fetch(API_URL + '?action=menu', {cache:'no-store'});
-    const j = await r.json();
-    if (!j.ok) throw new Error(j.error || 'Lỗi máy chủ');
-    DATA = j;
+    const j = await fetchMenu();
+    const changed = !DATA || JSON.stringify(j.items) !== JSON.stringify(DATA.items) || JSON.stringify(j.settings) !== JSON.stringify(DATA.settings);
+    writeCache(j);
+    const first = !DATA;
+    DATA = j; fromCache = false;
+    if (first){ start(); loaderDone(); }
+    else if (changed){ start(false); toast('Thực đơn vừa được bếp cập nhật'); }
   }catch(e){
-    if (!DATA){ $('sceneBox').innerHTML = `<div class="nomenu"><b>Chưa tải được thực đơn</b>Kiểm tra kết nối mạng rồi tải lại trang.</div>`; }
-    return;
+    if (DATA){ if (fromCache) toast('Chưa có mạng – đang xem thực đơn đã lưu trên máy'); }
+    else { $('ld').classList.add('fail'); clearInterval(LD.t); clearInterval(LD.msgT); }
   }
-  start();
 }
 const itemsFor = (date, meal) => DATA.items.filter(i => i.date === date && (!meal || i.meal === meal));
 const datesWithMenu = () => [...new Set(DATA.items.map(i => i.date))].sort();
 
-function start(){
+function start(full){
   const s = DATA.settings || {};
   $('tTr').textContent = startOf('Trưa'); $('tTo').textContent = startOf('Tối');
   const now = vnNow(), ds = datesWithMenu();
@@ -680,7 +742,7 @@ function start(){
     state.meal = (d === now.date && tr && now.mins > tr[1]) ? 'Tối' : 'Trưa';
     if (!itemsFor(d, state.meal).length && itemsFor(d, 'Tối').length) state.meal = 'Tối';
   }
-  render(true);
+  render(full !== false);
 }
 
 /* ---- sắp món vào khay ---- */
@@ -818,7 +880,7 @@ function renderMeta(){
 
 /* ---- chọn món: khay ↔ danh sách ---- */
 function show(){
-  const i = state.sel, scn = document.querySelector('.scn');
+  const i = state.sel, scn = document.querySelector('#app .scn');
   if (scn) scn.classList.toggle('has', i != null);
   document.querySelectorAll('#app [data-i]').forEach(g => g.classList.toggle('on', g.dataset.i == i));
   document.querySelectorAll('#app [data-t]').forEach(g => g.classList.toggle('on', g.dataset.t == i));
@@ -839,7 +901,7 @@ function applyFilter(){
 /* ---- hiệu ứng: món rơi vào ngăn; thanh dinh dưỡng mọc ra, số kcal chạy lên trong 1 giây (như trang Báo cáo Chi tiêu và Lượng Khách) ---- */
 const EQ = t => 1 - Math.pow(1-t, 4);
 function play(){
-  const scn = document.querySelector('.scn');
+  const scn = document.querySelector('#app .scn');
   if (scn){ scn.classList.remove('play'); void scn.offsetWidth; scn.classList.add('play'); }
   if (RM) return;
   document.querySelectorAll('#app .mbar').forEach(m => { m.style.transition = 'none'; m.style.clipPath = 'inset(0 100% 0 0 round 99px)'; void m.offsetWidth; m.style.transition = ''; m.style.clipPath = 'inset(0 0 0 0 round 99px)'; });
@@ -848,20 +910,20 @@ function play(){
 
 /* ---- nghiêng khay ---- */
 let drag = null, hello = 0, hov = null;
-const tilt = (px,py) => { const scn = document.querySelector('.scn'); if (!scn) return; scn.style.setProperty('--px', Math.max(-1,Math.min(1,px)).toFixed(3)); scn.style.setProperty('--py', Math.max(-1,Math.min(1,py)).toFixed(3)); };
+const tilt = (px,py) => { const scn = document.querySelector('#app .scn'); if (!scn) return; scn.style.setProperty('--px', Math.max(-1,Math.min(1,px)).toFixed(3)); scn.style.setProperty('--py', Math.max(-1,Math.min(1,py)).toFixed(3)); };
 function bindScene(){
   const sc = $('scene'); if (!sc) return;
   sc.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || drag) return; hello = 0; const r = sc.getBoundingClientRect(); tilt((e.clientX-r.left)/r.width*2-1, (e.clientY-r.top)/r.height*2-1);
     const g = e.target.closest && e.target.closest('[data-i]'), i = g ? +g.dataset.i : null; if (i !== hov){ hov = i; i == null ? unpeek() : peek(i); } });
   sc.addEventListener('pointerleave', () => { if (!drag) tilt(0,0); hov = null; unpeek(); });
-  sc.addEventListener('pointerdown', e => { if (e.target.closest('.feat')) return; hello = 0; drag = {x:e.clientX, y:e.clientY, m:0}; document.querySelector('.scn').classList.add('drag'); });
+  sc.addEventListener('pointerdown', e => { if (e.target.closest('.feat')) return; hello = 0; drag = {x:e.clientX, y:e.clientY, m:0}; document.querySelector('#app .scn').classList.add('drag'); });
 }
 addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX-drag.x, dy = e.clientY-drag.y; if (Math.abs(dx)+Math.abs(dy) > 5) drag.m = 1; if (e.pointerType !== 'mouse') tilt(dx/90, dy/120); });
-addEventListener('pointerup', e => { if (!drag) return; const m = drag.m; drag = null; const scn = document.querySelector('.scn'); scn && scn.classList.remove('drag'); if (e.pointerType !== 'mouse') tilt(0,0);
+addEventListener('pointerup', e => { if (!drag) return; const m = drag.m; drag = null; const scn = document.querySelector('#app .scn'); scn && scn.classList.remove('drag'); if (e.pointerType !== 'mouse') tilt(0,0);
   if (!m){ const g = e.target.closest && e.target.closest('[data-i]'); if (g && $('app').contains(g)) pick(+g.dataset.i, true); } });
 function sayHello(){
   if (RM) return; hello = 1; const t0 = performance.now() + 700;
-  const step = t => { if (!hello) return; const k = (t-t0)/1900; if (k < 0) return requestAnimationFrame(step); const scn = document.querySelector('.scn'); if (!scn) return;
+  const step = t => { if (!hello) return; const k = (t-t0)/1900; if (k < 0) return requestAnimationFrame(step); const scn = document.querySelector('#app .scn'); if (!scn) return;
     if (k > 1){ tilt(0,0); scn.classList.remove('drag'); hello = 0; return; } const a = Math.sin(k*Math.PI*2)*(1-k)*.75; scn.classList.add('drag'); tilt(a,-a*.35); requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
@@ -967,7 +1029,8 @@ WIDE.addEventListener('change', () => { if (DATA) render(false); });
 let lastLoad = Date.now();
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !DEMO && Date.now() - lastLoad > 5*60e3){ lastLoad = Date.now(); load(); } });
 setInterval(() => { if (DATA) { renderSeg(); renderRate(); } }, 60000);
-load().then(sayHello);
+$('ldRetry').onclick = () => { $('ld').classList.remove('fail'); load(); };
+load().then(() => setTimeout(sayHello, 300));
 </script>
 </body>
 </html>
