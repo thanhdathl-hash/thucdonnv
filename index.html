@@ -19,7 +19,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .D .leaf{position:absolute;top:-18px;right:-18px;width:110px;opacity:.7;pointer-events:none}
 /* đầu trang */
 .D .hd{padding:16px 16px 8px;position:relative}
-.D .hd small{display:block;font-weight:600;color:var(--mu);font-size:12px;padding-right:44px}
+.D .hd small{display:block;font-weight:600;color:var(--mu);font-size:12px;padding-right:130px}
 .D .hd h1{font:600 28px/1.08 "Lora",Georgia,serif;margin:3px 0 4px;color:var(--co)}
 /* kính lỏng */
 .lg{position:relative;isolation:isolate;background:linear-gradient(135deg,rgba(255,255,255,.62),rgba(255,250,242,.26));-webkit-backdrop-filter:blur(16px) saturate(175%);backdrop-filter:blur(16px) saturate(175%);border:1px solid rgba(255,255,255,.7);
@@ -28,6 +28,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.lg{background:rgba(255,253,249,.95)}}
 .D .wkb{display:inline-flex;align-items:center;justify-content:center;gap:6px;position:absolute;right:12px;top:10px;z-index:2;width:38px;height:38px;padding:0;border-radius:50%;font:700 12px "Be Vietnam Pro",sans-serif;color:var(--co)}
 .D .wkb em{display:none;font-style:normal}
+.D .lang{display:flex;position:absolute;right:58px;top:12px;z-index:2;border-radius:999px;padding:3px}
+.D .lang button{border:0;background:none;color:var(--mu);font:700 11px "Be Vietnam Pro",sans-serif;padding:6px 9px;border-radius:999px}
+.D .lang button[aria-pressed="true"]{background:linear-gradient(180deg,#3d7449,#2F5D3A);color:#fff}
 .D .sbar{position:sticky;top:6px;z-index:6;margin:0 8px;border-radius:22px;padding:7px}
 .D .r2{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .D .seg{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:rgba(244,236,223,.55);border:1px solid rgba(255,255,255,.7);box-shadow:inset 0 1px 2px rgba(80,50,20,.08)}
@@ -138,6 +141,7 @@ button{font:inherit;color:inherit;cursor:pointer}
  .D .leaf{width:190px}
  .D .hd{padding:26px 30px 8px}.D .hd h1{font-size:36px}.D .hd small{font-size:12.5px}
  .D .wkb{width:auto;height:auto;padding:8px 14px;border-radius:999px;top:auto;bottom:14px;right:30px;font-size:13px}.D .wkb em{display:inline}
+ .D .lang{right:30px;top:24px}.D .hd small{padding-right:120px}
  .D .sbar{position:static;margin:4px 30px 0;padding:8px}
  .D .seg button{font-size:13.5px;padding:7px 18px}
  .D .days button{padding:6px 0}
@@ -222,21 +226,22 @@ label.f textarea{min-height:84px;resize:vertical}
 </head>
 <body>
 <div class="ld" id="ld" role="status" aria-live="polite">
-  <div class="brand">Bếp · Vinmec OCP2<b>Khay cơm hôm nay</b></div>
+  <div class="brand"><span id="ldB">Bếp · Vinmec OCP2</span><b id="ldTtl">Khay cơm hôm nay</b></div>
   <div class="tray D" id="ldTray"></div>
   <div class="msg" id="ldMsg"><span class="on">Đang lấy thực đơn hôm nay…</span></div>
   <div class="bar"><i></i></div>
-  <div class="err"><b>Chưa tải được thực đơn</b>Kiểm tra kết nối mạng rồi thử lại.<br><button type="button" id="ldRetry">Thử lại</button></div>
+  <div class="err"><b id="ldErrT">Chưa tải được thực đơn</b><span id="ldErrM">Kiểm tra kết nối mạng rồi thử lại.</span><br><button type="button" id="ldRetry">Thử lại</button></div>
 </div>
 <div class="D" id="app">
   <svg class="leaf" viewBox="0 0 120 90" aria-hidden="true"><path d="M118 4C80 6 52 26 40 62" stroke="#6E8B5B" stroke-width="2" fill="none"/><ellipse cx="96" cy="10" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-30 96 10)" opacity=".85"/><ellipse cx="80" cy="18" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-40 80 18)" opacity=".85"/><ellipse cx="66" cy="28" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-50 66 28)" opacity=".85"/><ellipse cx="56" cy="40" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-60 56 40)" opacity=".85"/><ellipse cx="48" cy="52" rx="11" ry="5" fill="#7E9B6A" transform="rotate(-70 48 52)" opacity=".85"/><ellipse cx="100" cy="20" rx="11" ry="5" fill="#A9BF8E" transform="rotate(20 100 20)" opacity=".85"/><ellipse cx="86" cy="30" rx="11" ry="5" fill="#A9BF8E" transform="rotate(10 86 30)" opacity=".85"/><ellipse cx="72" cy="42" rx="11" ry="5" fill="#A9BF8E" opacity=".85"/><ellipse cx="62" cy="56" rx="11" ry="5" fill="#A9BF8E" transform="rotate(-10 62 56)" opacity=".85"/></svg>
   <header class="hd">
     <small id="dt">Bộ phận Bếp</small>
     <h1 id="ttl">Thực đơn nhân viên</h1>
-    <button class="wkb lg" id="wkBtn" type="button" aria-label="Xem thực đơn cả tuần"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/><circle cx="5.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="8" cy="9.5" r=".6" fill="currentColor"/><circle cx="10.5" cy="9.5" r=".6" fill="currentColor"/></svg><em>Cả tuần</em></button>
+    <div class="lang lg" id="lang" role="group" aria-label="Ngôn ngữ / Language"><button type="button" data-l="vi" aria-pressed="true">VI</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+    <button class="wkb lg" id="wkBtn" type="button" aria-label="Xem thực đơn cả tuần"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2.5"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/><circle cx="5.5" cy="9.5" r=".6" fill="currentColor"/><circle cx="8" cy="9.5" r=".6" fill="currentColor"/><circle cx="10.5" cy="9.5" r=".6" fill="currentColor"/></svg><em id="wkTxt">Cả tuần</em></button>
   </header>
   <nav class="sbar lg" aria-label="Chọn bữa và ngày">
-    <div class="r2"><div class="seg" id="seg" data-m="Trưa" role="group" aria-label="Chọn bữa"><i class="pill"></i><button type="button" data-m="Trưa" aria-pressed="true">Trưa <small id="tTr"></small></button><button type="button" data-m="Tối" aria-pressed="false">Tối <small id="tTo"></small></button></div><span class="live" id="live"></span></div>
+    <div class="r2"><div class="seg" id="seg" data-m="Trưa" role="group" aria-label="Chọn bữa"><i class="pill"></i><button type="button" data-m="Trưa" aria-pressed="true"><span id="lTr">Trưa</span> <small id="tTr"></small></button><button type="button" data-m="Tối" aria-pressed="false"><span id="lTo">Tối</span> <small id="tTo"></small></button></div><span class="live" id="live"></span></div>
     <div class="days" id="days" role="group" aria-label="Chọn ngày"></div>
   </nav>
   <main class="wrap">
@@ -245,7 +250,7 @@ label.f textarea{min-height:84px;resize:vertical}
   </main>
   <div class="cta lg" id="cta" hidden></div>
 </div>
-<div class="wk" id="wk" aria-hidden="true"><div class="wkp lg" role="dialog" aria-label="Thực đơn cả tuần"><div class="wkh"><button class="nav" id="wkPrev" aria-label="Tuần trước">‹</button><div><b id="wkLbl"></b><br><span>Chạm một ngày để mở</span></div><button class="nav" id="wkNext" aria-label="Tuần sau">›</button><button class="x" id="wkX" aria-label="Đóng">×</button></div><div class="wkg" id="wkg"></div></div></div>
+<div class="wk" id="wk" aria-hidden="true"><div class="wkp lg" role="dialog" aria-label="Thực đơn cả tuần"><div class="wkh"><button class="nav" id="wkPrev" aria-label="Tuần trước">‹</button><div><b id="wkLbl"></b><br><span id="wkHint">Chạm một ngày để mở</span></div><button class="nav" id="wkNext" aria-label="Tuần sau">›</button><button class="x" id="wkX" aria-label="Đóng">×</button></div><div class="wkg" id="wkg"></div></div></div>
 <div class="toast lg" id="toast" role="status"></div>
 <div class="sheet-bg" id="sheetBg" hidden><form class="sheet" id="sheet" novalidate></form></div>
 
@@ -637,9 +642,46 @@ const DEMO = /[?&]demo=1/.test(location.search) || !API_URL;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WIDE = matchMedia('(min-width: 900px)');
 const CAT_ORDER = ['Món chính','Món mặn','Món gỏi','Món rau','Món kèm','Món canh','Cơm','Tráng miệng'];
-const DOW = ['CN','T2','T3','T4','T5','T6','T7'];
-const DOW_LONG = ['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
-const STAR_SAY = ['', 'Rất không hài lòng', 'Chưa hài lòng', 'Bình thường', 'Hài lòng', 'Rất hài lòng'];
+/* ---- ngôn ngữ: Tiếng Việt / English ---- */
+const TX = {
+ vi:{ dow:['CN','T2','T3','T4','T5','T6','T7'], dowL:['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'], meal:{'Trưa':'Trưa','Tối':'Tối'}, mealL:{'Trưa':'trưa','Tối':'tối'},
+  kitchen:'Bộ phận Bếp', today:'Khay cơm hôm nay', tomorrow:'Khay cơm ngày mai', dayT:w=>'Khay cơm '+w, week:'Cả tuần', weekAria:'Xem thực đơn cả tuần', weekOf:(a,b)=>`Thực đơn tuần ${a} – ${b}`, tapDay:'Chạm một ngày để mở', noMenuDay:'Chưa có thực đơn',
+  special:'Ngày đặc biệt', star:'Món nổi bật', starL:'★ Món nổi bật', hintM:'Chạm món xem chi tiết · Kéo để nghiêng khay', hintD:'Rê chuột để nghiêng khay · Bấm món để xem chi tiết',
+  nomenuT:'Chưa có thực đơn', nomenu:(m,d)=>`Bếp chưa cập nhật bữa ${m} ngày ${d}.`, sign:'Chúc anh chị ngon miệng!',
+  live:{soonT:'Sắp mở suất tối',soon:t=>'Sắp mở · '+t,on:'Đang phục vụ',end:'Đã kết thúc'},
+  sumT:'Năng lượng cả khay', noK:'Bếp chưa nhập calo cho các món của bữa này.', need:p=>`≈ ${p}% nhu cầu/ngày`, missN:n=>`${n} món chưa có số liệu, chưa cộng vào tổng.`, est:'Số liệu ước tính theo khẩu phần chuẩn của bếp.', ratio:'Tỷ lệ dinh dưỡng cả bữa (theo năng lượng)',
+  mac:['Đạm','Tinh bột','Béo','Xơ'], flt:['Thanh đạm','Giàu đạm','Ít tinh bột'], fresh:'Thanh đạm',
+  detEmpty:'Chọn một món trên khay hoặc trong danh sách để xem khẩu phần, dị ứng và ghi chú của bếp.', portion:'Khẩu phần', ing:'Thành phần', allergy:'Dị ứng', noAl:'Không có nhóm dị ứng phổ biến', tip:'Bếp ghi chú',
+  notYet:(m,d)=>`Mở đánh giá khi bữa ${m} ngày ${d} bắt đầu.`, past:'Bữa này đã qua hạn đánh giá.', from:t=>`Mở đánh giá từ ${t} hôm nay.`,
+  rate:m=>'Đánh giá bữa '+m, rateMore:'Gửi thêm góp ý', rated:'✓ Anh/chị đã đánh giá bữa này. Cảm ơn góp ý!', ratedS:'✓ Đã đánh giá bữa này', rateHint:'Mất khoảng 30 giây, không bắt buộc ghi tên.', rateS:'Chấm điểm chỉ 30 giây',
+  serveAt:'Phục vụ tại', hot:'Góp ý nhanh cho bếp', demo:'Bản xem thử với thực đơn mẫu – đánh giá không được lưu', upd:'Thực đơn vừa được bếp cập nhật', offline:'Chưa có mạng – đang xem thực đơn đã lưu trên máy',
+  sheetQ:'Anh/chị hài lòng với bữa ăn này ở mức nào?', crit:'Chấm từng tiêu chí', opt:'(không bắt buộc)', dishes:'Món ăn', chipHelp:'Chạm 1 lần: ngon 👍 · chạm 2 lần: chưa hài lòng 👎 · chạm lần 3: bỏ chọn',
+  cmt:'Góp ý cho bếp', cmtPh:'Món nào nên giữ, nên đổi, độ mặn nhạt, khẩu phần…', dept:'Khoa / phòng', name:'Tên', optPh:'Không bắt buộc', send:'Gửi đánh giá', sending:'Đang gửi…', resend:'Gửi lại', needStar:'Chọn số sao ở câu đầu tiên trước khi gửi.', sendErr:e=>'Chưa gửi được: '+e+'. Kiểm tra mạng rồi bấm Gửi lại.',
+  stars:['','Rất không hài lòng','Chưa hài lòng','Bình thường','Hài lòng','Rất hài lòng'], sent:'Đã gửi', thanks:'Cảm ơn anh/chị!', thanksP:'Bếp đọc từng góp ý để điều chỉnh thực đơn những tuần sau.', noSave:'(Bản xem thử: đánh giá không được lưu.)', back:'Xem lại thực đơn',
+  ld:['Đang lấy thực đơn hôm nay…','Bếp đang bày món vào khay…','Hâm nóng canh…','Sắp xong rồi!'], ldErrT:'Chưa tải được thực đơn', ldErr:'Kiểm tra kết nối mạng rồi thử lại.', retry:'Thử lại', ldB:'Bếp · Vinmec OCP2',
+  crits:{}, al:{}, cat:{} },
+ en:{ dow:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], dowL:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], meal:{'Trưa':'Lunch','Tối':'Dinner'}, mealL:{'Trưa':'lunch','Tối':'dinner'},
+  kitchen:'Kitchen', today:"Today's tray", tomorrow:"Tomorrow's tray", dayT:w=>w+"'s tray", week:'Week', weekAria:'See the whole week', weekOf:(a,b)=>`Menu for ${a} – ${b}`, tapDay:'Tap a day to open it', noMenuDay:'No menu yet',
+  special:'Special day', star:'Featured', starL:'★ Featured dish', hintM:'Tap a dish for details · Drag to tilt the tray', hintD:'Move the mouse to tilt · Click a dish for details',
+  nomenuT:'No menu yet', nomenu:(m,d)=>`The kitchen has not posted ${m} for ${d} yet.`, sign:'Enjoy your meal!',
+  live:{soonT:'Dinner coming up',soon:t=>'Opens · '+t,on:'Now serving',end:'Finished'},
+  sumT:'Energy for the tray', noK:'Calories have not been entered for this meal yet.', need:p=>`≈ ${p}% of daily needs`, missN:n=>`${n} dish(es) without data are not counted.`, est:'Estimated for the kitchen’s standard portions.', ratio:'Nutrient split for the meal (by energy)',
+  mac:['Protein','Carbs','Fat','Fibre'], flt:['Light','High protein','Low carb'], fresh:'Light',
+  detEmpty:'Pick a dish on the tray or in the list to see portion, allergens and kitchen notes.', portion:'Portion', ing:'Ingredients', allergy:'Allergens', noAl:'No common allergens', tip:'Kitchen note',
+  notYet:(m,d)=>`Rating opens when ${m} on ${d} starts.`, past:'The rating window for this meal has closed.', from:t=>`Rating opens at ${t} today.`,
+  rate:m=>'Rate '+m, rateMore:'Add more feedback', rated:'✓ You have rated this meal. Thank you!', ratedS:'✓ You rated this meal', rateHint:'Takes about 30 seconds. Your name is optional.', rateS:'Rate in 30 seconds',
+  serveAt:'Served at', hot:'Kitchen hotline', demo:'Preview with a sample menu – ratings are not saved', upd:'The kitchen just updated the menu', offline:'Offline – showing the menu saved on this device',
+  sheetQ:'How satisfied are you with this meal?', crit:'Rate each aspect', opt:'(optional)', dishes:'Dishes', chipHelp:'Tap once: liked 👍 · twice: not happy 👎 · three times: clear',
+  cmt:'Comments for the kitchen', cmtPh:'What to keep, what to change, seasoning, portion…', dept:'Department', name:'Name', optPh:'Optional', send:'Send rating', sending:'Sending…', resend:'Send again', needStar:'Please choose a star rating first.', sendErr:e=>'Could not send: '+e+'. Check your connection and try again.',
+  stars:['','Very dissatisfied','Dissatisfied','Okay','Good','Excellent'], sent:'Sent', thanks:'Thank you!', thanksP:'The kitchen reads every comment to improve the coming weeks’ menus.', noSave:'(Preview: ratings are not saved.)', back:'Back to the menu',
+  ld:["Fetching today's menu…",'Plating the tray…','Warming the soup…','Almost ready!'], ldErrT:'Could not load the menu', ldErr:'Check your connection and try again.', retry:'Try again', ldB:'Kitchen · Vinmec OCP2',
+  crits:{'Hương vị':'Taste','Đa dạng món':'Variety','Định lượng':'Portion size','Nhiệt độ món ăn':'Food temperature','Vệ sinh':'Hygiene','Thái độ phục vụ':'Staff attitude'},
+  al:{'Hải sản':'Seafood','Đậu nành':'Soy','Đậu phộng':'Peanut','Trứng':'Egg','Sữa':'Dairy','Gluten':'Gluten','Vừng':'Sesame','Cay':'Spicy'},
+  cat:{'Món chính':'Main','Món mặn':'Main','Món gỏi':'Salad','Món rau':'Vegetables','Món kèm':'Side','Món canh':'Soup','Cơm':'Rice','Tráng miệng':'Dessert'} } };
+let LANG = (new URLSearchParams(location.search).get('lang') || (()=>{ try { return localStorage.getItem('tdnv_lang'); } catch(e){ return null; } })() || 'vi') === 'en' ? 'en' : 'vi';
+const T = () => TX[LANG];
+const nm = d => LANG === 'en' && d.en ? d.en : d.name;
+const nm2 = d => LANG === 'en' ? (d.en ? d.name : '') : d.en;
 const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z" stroke-linejoin="round"/></svg>';
 const RICE = ['com','comrang','xoi','banhcuon'];
 const COLD = ['chuoi','duahau','thanhlong','oi','cudau','sua','nom','gio','chalalot'];
@@ -649,7 +691,7 @@ const ICO = {star:`<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="
  'Hải sản':`<svg viewBox="0 0 14 10" width="13" height="10" aria-hidden="true"><path d="M1 5C3 1.6 8 1 10.4 5 8 9 3 8.4 1 5ZM10.4 5L13.5 2.2V7.8Z" fill="currentColor"/></svg>`,
  'Cay':`<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M8 3c2 1 2.6 4 .6 6.4C6.8 11.3 3 11.6 1 11c2.6-.8 4.2-2.6 4.8-5C6.2 4.4 7 3.4 8 3Z" fill="currentColor"/><path d="M8 3c0-1 .6-2 1.8-2.2" stroke="currentColor" fill="none"/></svg>`,
  'Đậu phộng':`<svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M6 1c2 0 3 1.6 2.4 3.2-.3.8-.2 1.5.3 2.2C9.6 8 8.4 11 6 11S2.4 8 3.3 6.4c.5-.7.6-1.4.3-2.2C3 2.6 4 1 6 1Z" fill="currentColor"/></svg>`};
-const FLT = [['td','Thanh đạm',d=>d.kcal!=null&&d.kcal<=120],['gd','Giàu đạm',d=>d.p!=null&&d.p>=15],['itb','Ít tinh bột',d=>d.b!=null&&d.b<=10]];
+const FLT = [['td',0,d=>d.kcal!=null&&d.kcal<=120],['gd',1,d=>d.p!=null&&d.p>=15],['itb',2,d=>d.b!=null&&d.b<=10]];
 
 /* chọn hình: cột Hình trong Sheet (mã hoặc tên nhóm) được ưu tiên, sau đó theo từ khóa trong tên món */
 const hinhCua = it => { const h = String(it.pic||'').trim(); const l = h && LIB.find(r => r[0] === h || r[1].toLowerCase() === h.toLowerCase()); return chonHinh(it.name, it.cat, l ? l[0] : ''); };
@@ -688,7 +730,8 @@ function loaderStart(){
   scn.querySelectorAll('.drop').forEach((d,i) => d.style.animationDelay = (i*380+150)+'ms');
   const go = () => { scn.classList.remove('go'); void scn.offsetWidth; scn.classList.add('go'); };
   go(); LD.t = setInterval(go, 3600);
-  const MSG = ['Đang lấy thực đơn hôm nay…','Bếp đang bày món vào khay…','Hâm nóng canh…','Sắp xong rồi!'], m = $('ldMsg');
+  const MSG = T().ld, m = $('ldMsg');
+  $('ldB').textContent = T().ldB; $('ldTtl').textContent = T().today; $('ldErrT').textContent = T().ldErrT; $('ldErrM').textContent = T().ldErr; $('ldRetry').textContent = T().retry;
   m.innerHTML = MSG.map((t,i) => `<span class="${i?'':'on'}">${t}</span>`).join(''); let k = 0;
   LD.msgT = setInterval(() => { const a = m.children; a[k].classList.remove('on'); k = Math.min(k+1, a.length-1); a[k].classList.add('on'); }, 1100);
   LD.shown = performance.now();
@@ -722,9 +765,9 @@ async function load(){
     const first = !DATA;
     DATA = j; fromCache = false;
     if (first){ start(); loaderDone(); }
-    else if (changed){ start(false); toast('Thực đơn vừa được bếp cập nhật'); }
+    else if (changed){ start(false); toast(T().upd); }
   }catch(e){
-    if (DATA){ if (fromCache) toast('Chưa có mạng – đang xem thực đơn đã lưu trên máy'); }
+    if (DATA){ if (fromCache) toast(T().offline); }
     else { $('ld').classList.add('fail'); clearInterval(LD.t); clearInterval(LD.msgT); }
   }
 }
@@ -757,13 +800,13 @@ function makePlan(its){
   const role = x => RICE.includes(x.k) ? 'rice' : (x.it.cat === 'Tráng miệng' || FRUIT.includes(x.k)) ? 'des' : (['Món rau','Món gỏi','Món kèm'].includes(x.it.cat) || VEG.includes(x.k)) ? 'veg' : 'main';
   const PREF = {rice:[4,3,0,1,2], main:[4,3,0,1,2], veg:[1,0,3,2,4], des:[2,1,0,3,4]};
   const cells = [null,null,null,null,null], queue = [];
-  const put = (x,k) => { cells[k] = {di:x.di, k:x.k, n:x.it.name, kcal:x.it.kcal, col:BLEED[x.k]||'#e9a83b', hot:!COLD.includes(x.k)}; };
+  const put = (x,k) => { cells[k] = {di:x.di, k:x.k, n:nm(x.it), kcal:x.it.kcal, col:BLEED[x.k]||'#e9a83b', hot:!COLD.includes(x.k)}; };
   const byRole = r => plates.filter(x => role(x) === r);
   const rices = byRole('rice'), white = rices.find(x => x.k === 'com');
   const ordered = (white ? [white] : []).concat(rices.filter(x => x !== white), byRole('main'), byRole('veg'), byRole('des'));
   for (const x of ordered){ const k = PREF[role(x)].find(k => !cells[k]); if (k == null) queue.push(x); else put(x,k); }
   const extra = queue.concat(bowls.slice(2));
-  const bw = bowls.slice(0,2).map(x => ({di:x.di, k:x.k, liq:x.liq, n:x.it.name, kcal:x.it.kcal, hot:x.k!=='che'&&x.k!=='chexanh'}));
+  const bw = bowls.slice(0,2).map(x => ({di:x.di, k:x.k, liq:x.liq, n:nm(x.it), kcal:x.it.kcal, hot:x.k!=='che'&&x.k!=='chexanh'}));
   const order = [4,3,0,1,2].map(k => cells[k] && cells[k].di).filter(v => v != null).concat(bw.map(b => b.di), extra.map(x => x.di));
   return {cells, bowls:bw, order, pics:Object.fromEntries(all.map(x => [x.di, x.k]))};
 }
@@ -771,24 +814,25 @@ function makePlan(its){
 /* ---- vẽ trang ---- */
 function render(full){
   const now = vnNow(), wd = parseD(state.date).getUTCDay(), s = DATA.settings || {};
-  $('dt').textContent = `${s.TEN_BEP || 'Bộ phận Bếp'} · ${WIDE.matches ? (s.TEN_DON_VI ? s.TEN_DON_VI.replace(/^Bệnh viện Đa khoa Quốc tế /,'') : 'Vinmec Ocean Park 2') : 'Vinmec OCP2'} · ${DOW_LONG[wd]}, ${dm(state.date)}`;
-  $('ttl').textContent = state.date === now.date ? 'Khay cơm hôm nay' : (state.date === addD(now.date,1) ? 'Khay cơm ngày mai' : `Khay cơm ${DOW_LONG[wd]}`);
+  const t = T(); renderStatic();
+  $('dt').textContent = `${LANG === 'en' ? t.kitchen : (s.TEN_BEP || t.kitchen)} · ${WIDE.matches ? (s.TEN_DON_VI ? s.TEN_DON_VI.replace(/^Bệnh viện Đa khoa Quốc tế /,'') : 'Vinmec Ocean Park 2') : 'Vinmec OCP2'} · ${t.dowL[wd]}, ${dm(state.date)}`;
+  $('ttl').textContent = state.date === now.date ? t.today : (state.date === addD(now.date,1) ? t.tomorrow : t.dayT(t.dowL[wd]));
   renderSeg(); renderDays();
   CUR = itemsFor(state.date, state.meal);
   state.sel = state.lock = null;
   PLAN = CUR.length ? makePlan(CUR) : null;
   const theme = CUR.find(i => i.theme);
-  $('theme').innerHTML = theme ? `<div class="theme"><small>Ngày đặc biệt</small><b>${esc(theme.theme)}</b></div>` : '';
+  $('theme').innerHTML = theme ? `<div class="theme"><small>${t.special}</small><b>${esc(theme.theme)}</b></div>` : '';
   if (!PLAN){
-    $('sceneBox').innerHTML = `<div class="nomenu"><b>Chưa có thực đơn</b>Bếp chưa cập nhật bữa ${state.meal.toLowerCase()} ngày ${dm(state.date)}.</div>`;
+    $('sceneBox').innerHTML = `<div class="nomenu"><b>${t.nomenuT}</b>${t.nomenu(t.mealL[state.meal], dm(state.date))}</div>`;
     ['sum','flt','list','detw','mealBox','sign'].forEach(id => $(id).innerHTML = '');
     renderRate(); renderMeta(); return;
   }
   const star = CUR.find(i => i.star);
-  $('sceneBox').innerHTML = `<div class="scene" id="scene">${star ? `<button type="button" class="feat lg" data-pick="${CUR.indexOf(star)}">${ICO.star}<span>Món nổi bật · ${esc(star.name)}</span></button>` : ''}${sceneLayers(!WIDE.matches, PLAN)}</div>
-    <p class="hint">${WIDE.matches ? 'Rê chuột để nghiêng khay · Bấm món để xem chi tiết' : 'Chạm món xem chi tiết · Kéo để nghiêng khay'}</p>`;
+  $('sceneBox').innerHTML = `<div class="scene" id="scene">${star ? `<button type="button" class="feat lg" data-pick="${CUR.indexOf(star)}">${ICO.star}<span>${t.star} · ${esc(nm(star))}</span></button>` : ''}${sceneLayers(!WIDE.matches, PLAN)}</div>
+    <p class="hint">${WIDE.matches ? t.hintD : t.hintM}</p>`;
   renderSum(); renderFilters(); renderList();
-  $('sign').textContent = s.LOI_CHAO || 'Chúc anh chị ngon miệng!';
+  $('sign').textContent = LANG === 'en' ? (s.LOI_CHAO_EN || t.sign) : (s.LOI_CHAO || t.sign);
   if (WIDE.matches){ const st = CUR.findIndex(i => i.star); const d0 = st >= 0 ? st : (PLAN.cells[3] || PLAN.cells[4] || {}).di; if (d0 != null) state.lock = state.sel = d0; }
   renderRate(); renderMeta(); bindScene(); show(); applyFilter();
   if (full !== false) play();
@@ -799,9 +843,10 @@ function renderSeg(){
   const now = vnNow(), r = parseRange(mealTime(state.meal)), el = $('live');
   let c = '', t = '';
   if (state.date === now.date && r){
-    if (now.mins < r[0]) { c = 'soon'; t = state.meal === 'Tối' ? 'Sắp mở suất tối' : 'Sắp mở · ' + startOf('Trưa'); }
-    else if (now.mins <= r[1]) { c = 'on'; t = 'Đang phục vụ'; }
-    else { c = 'end'; t = 'Đã kết thúc'; }
+    const L = T().live;
+    if (now.mins < r[0]) { c = 'soon'; t = state.meal === 'Tối' ? L.soonT : L.soon(startOf('Trưa')); }
+    else if (now.mins <= r[1]) { c = 'on'; t = L.on; }
+    else { c = 'end'; t = L.end; }
   }
   el.className = 'live ' + c; el.innerHTML = t ? `<i></i>${t}` : '';
 }
@@ -809,7 +854,7 @@ function renderDays(){
   const now = vnNow(), ws = state.weekStart; let h = '';
   for (let i=0;i<7;i++){
     const d = addD(ws,i), wd = parseD(d).getUTCDay(), has = itemsFor(d).length;
-    h += `<button type="button" class="${has?'':'empty'} ${d===now.date?'today':''}" data-d="${d}" aria-pressed="${d===state.date}" aria-label="${DOW_LONG[wd]} ${dmy(d)}">${DOW[wd]}<span>${d.slice(8)}</span></button>`;
+    h += `<button type="button" class="${has?'':'empty'} ${d===now.date?'today':''}" data-d="${d}" aria-pressed="${d===state.date}" aria-label="${T().dowL[wd]} ${dmy(d)}">${T().dow[wd]}<span>${d.slice(8)}</span></button>`;
   }
   $('days').innerHTML = h;
 }
@@ -820,61 +865,63 @@ function totals(){
   return T;
 }
 function macro(T){
-  const sg = [['Đạm',T.p,T.p*4,'#C8743A'],['Tinh bột',T.b,T.b*4,'#E2B65A'],['Béo',T.f,T.f*9,'#9C6B4E']], S = sg.reduce((a,x) => a+x[2], 0) || 1;
-  return `<div class="mac"><div class="mbar">${sg.map(([n,g,k,c]) => `<i style="flex:${k||0.001};background:${c}"></i>`).join('')}</div><div class="mleg">${sg.map(([n,g,k,c]) => `<span><b style="background:${c}"></b>${n} ${Math.round(g)} g · ${Math.round(k/S*100)}%</span>`).join('')}<span><b style="background:#6E8B5B"></b>Xơ ${Math.round(T.x)} g</span></div></div>`;
+  const M = TX[LANG].mac, sg = [[M[0],T.p,T.p*4,'#C8743A'],[M[1],T.b,T.b*4,'#E2B65A'],[M[2],T.f,T.f*9,'#9C6B4E']], S = sg.reduce((a,x) => a+x[2], 0) || 1;
+  return `<div class="mac"><div class="mbar">${sg.map(([n,g,k,c]) => `<i style="flex:${k||0.001};background:${c}"></i>`).join('')}</div><div class="mleg">${sg.map(([n,g,k,c]) => `<span><b style="background:${c}"></b>${n} ${Math.round(g)} g · ${Math.round(k/S*100)}%</span>`).join('')}<span><b style="background:#6E8B5B"></b>${M[3]} ${Math.round(T.x)} g</span></div></div>`;
 }
 function renderSum(){
-  const T = totals();
-  if (!T.n){ $('sum').innerHTML = `<div class="sum"><h5>Năng lượng cả khay</h5><div class="miss">Bếp chưa nhập calo cho các món của bữa này.</div></div>`; $('mealBox').innerHTML = ''; return; }
+  const T = totals(), t = TX[LANG];
+  if (!T.n){ $('sum').innerHTML = `<div class="sum"><h5>${t.sumT}</h5><div class="miss">${t.noK}</div></div>`; $('mealBox').innerHTML = ''; return; }
   const miss = CUR.length - T.n;
-  $('sum').innerHTML = `<div class="sum"><div class="top"><div><h5>Năng lượng cả khay</h5><div class="n"><span class="kc">${T.k}</span> <small>kcal</small></div></div><span class="bd bk">≈ ${Math.round(T.k/2000*100)}% nhu cầu/ngày</span></div>${macro(T)}${miss ? `<div class="miss">${miss} món chưa có số liệu, chưa cộng vào tổng.</div>` : ''}<div class="miss">Số liệu ước tính theo khẩu phần chuẩn của bếp.</div></div>`;
-  $('mealBox').innerHTML = `<h5>Tỷ lệ dinh dưỡng cả bữa (theo năng lượng)</h5>${macro(T)}`;
+  $('sum').innerHTML = `<div class="sum"><div class="top"><div><h5>${t.sumT}</h5><div class="n"><span class="kc">${T.k}</span> <small>kcal</small></div></div><span class="bd bk">${t.need(Math.round(T.k/2000*100))}</span></div>${macro(T)}${miss ? `<div class="miss">${t.missN(miss)}</div>` : ''}<div class="miss">${t.est}</div></div>`;
+  $('mealBox').innerHTML = `<h5>${t.ratio}</h5>${macro(T)}`;
 }
 function renderFilters(){
   const has = CUR.some(d => num(d.kcal) != null);
-  $('flt').innerHTML = has ? FLT.map(([k,n]) => `<button type="button" data-f="${k}" aria-pressed="${state.f.has(k)}">${n}</button>`).join('') : '';
+  $('flt').innerHTML = has ? FLT.map(([k,n]) => `<button type="button" data-f="${k}" aria-pressed="${state.f.has(k)}">${T().flt[n]}</button>`).join('') : '';
 }
 const alArr = d => String(d.al||'').split(/[,;]/).map(s => s.trim()).filter(Boolean);
-const alg = d => alArr(d).map(a => `<span class="bd ba">${ICO[a]||''}${esc(a)}</span>`).join('');
-const fresh = d => num(d.kcal) != null && d.kcal <= 120 ? `<span class="bd bf">${ICO.leaf}Thanh đạm</span>` : '';
+const alg = d => alArr(d).map(a => `<span class="bd ba">${ICO[a]||''}${esc(T().al[a] || a)}</span>`).join('');
+const fresh = d => num(d.kcal) != null && d.kcal <= 120 ? `<span class="bd bf">${ICO.leaf}${T().fresh}</span>` : '';
 const ingArr = d => String(d.ing||'').split(',').map(s => s.trim()).filter(Boolean);
 function renderList(){
-  $('list').innerHTML = PLAN.order.map(i => { const d = CUR[i];
-    return `<div class="it" role="button" tabindex="0" data-it="${i}">${picOf(PLAN.pics[i])}<div><h4><span class="nm">${esc(d.name)}${fresh(d)}</span>${num(d.kcal)!=null?`<span class="bd bk">${d.kcal} kcal</span>`:''}</h4>${d.en?`<div class="en">${esc(d.en)}</div>`:''}<div class="tags">${ingArr(d).slice(0,4).map(x => `<span class="bd bf2">${esc(x)}</span>`).join('')}</div>${(d.g||alArr(d).length)?`<div class="more">${d.g?`<span>${esc(d.g)}</span>`:''}${alg(d)}</div>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}</div></div>`; }).join('');
+  $('list').innerHTML = PLAN.order.map(i => { const d = CUR[i], sub = nm2(d);
+    return `<div class="it" role="button" tabindex="0" data-it="${i}">${picOf(PLAN.pics[i])}<div><h4><span class="nm">${esc(nm(d))}${fresh(d)}</span>${num(d.kcal)!=null?`<span class="bd bk">${d.kcal} kcal</span>`:''}</h4>${sub?`<div class="en">${esc(sub)}</div>`:''}<div class="tags">${LANG==='en'?'':ingArr(d).slice(0,4).map(x => `<span class="bd bf2">${esc(x)}</span>`).join('')}</div>${(d.g||alArr(d).length)?`<div class="more">${d.g?`<span>${esc(d.g)}</span>`:''}${alg(d)}</div>`:''}${d.tip?`<div class="tip">${esc(d.tip)}</div>`:''}</div></div>`; }).join('');
 }
 function detail(i){
-  if (i == null) return `<div class="det empty">Chọn một món trên khay hoặc trong danh sách để xem khẩu phần, dị ứng và ghi chú của bếp.</div>`;
-  const d = CUR[i], v = x => num(x) == null ? '—' : x + ' g';
-  return `<div class="det"><div class="dh">${picOf(PLAN.pics[i])}<div><small>${esc(d.cat)}${d.star?` · <span class="hl">★ Món nổi bật</span>`:''}</small><h4>${esc(d.name)}</h4>${d.en?`<div class="en">${esc(d.en)}</div>`:''}</div>${num(d.kcal)!=null?`<span class="bd bk">${d.kcal} kcal</span>`:''}</div>
-   <div class="dg"><div><span>Khẩu phần</span><b>${esc(String(d.g||'—').split(' · ').pop())}</b></div><div><span>Đạm</span><b>${v(d.p)}</b></div><div><span>Tinh bột</span><b>${v(d.b)}</b></div><div><span>Béo</span><b>${v(d.f)}</b></div><div><span>Xơ</span><b>${v(d.x)}</b></div></div>
-   ${ingArr(d).length?`<div class="dr"><span class="k">Thành phần</span><span style="flex:1">${esc(ingArr(d).join(', '))}</span></div>`:''}
-   <div class="dr"><span class="k">Dị ứng</span>${alArr(d).length?alg(d):'<span class="no">Không có nhóm dị ứng phổ biến</span>'}${fresh(d)}</div>
-   ${d.tip?`<div class="dr"><span class="k">Bếp ghi chú</span><span style="flex:1">${esc(d.tip)}</span></div>`:''}</div>`;
+  const t = T();
+  if (i == null) return `<div class="det empty">${t.detEmpty}</div>`;
+  const d = CUR[i], v = x => num(x) == null ? '—' : x + ' g', sub = nm2(d);
+  return `<div class="det"><div class="dh">${picOf(PLAN.pics[i])}<div><small>${esc(t.cat[d.cat] || d.cat)}${d.star?` · <span class="hl">${t.starL}</span>`:''}</small><h4>${esc(nm(d))}</h4>${sub?`<div class="en">${esc(sub)}</div>`:''}</div>${num(d.kcal)!=null?`<span class="bd bk">${d.kcal} kcal</span>`:''}</div>
+   <div class="dg"><div><span>${t.portion}</span><b>${esc(String(d.g||'—').split(' · ').pop())}</b></div><div><span>${t.mac[0]}</span><b>${v(d.p)}</b></div><div><span>${t.mac[1]}</span><b>${v(d.b)}</b></div><div><span>${t.mac[2]}</span><b>${v(d.f)}</b></div><div><span>${t.mac[3]}</span><b>${v(d.x)}</b></div></div>
+   ${ingArr(d).length && LANG==='vi'?`<div class="dr"><span class="k">${t.ing}</span><span style="flex:1">${esc(ingArr(d).join(', '))}</span></div>`:''}
+   <div class="dr"><span class="k">${t.allergy}</span>${alArr(d).length?alg(d):`<span class="no">${t.noAl}</span>`}${fresh(d)}</div>
+   ${d.tip?`<div class="dr"><span class="k">${t.tip}</span><span style="flex:1">${esc(d.tip)}</span></div>`:''}</div>`;
 }
 function canRate(){
   if (!CUR.length) return {ok:false, why:''};
   if (DEMO) return {ok:true};
   const now = vnNow(), back = daysBetween(state.date, now.date), maxBack = Number((DATA.settings||{}).SO_NGAY_DANH_GIA || 2);
-  if (back < 0) return {ok:false, why:`Mở đánh giá khi bữa ${state.meal.toLowerCase()} ngày ${dm(state.date)} bắt đầu.`};
-  if (back > maxBack) return {ok:false, why:'Bữa này đã qua hạn đánh giá.'};
+  if (back < 0) return {ok:false, why:T().notYet(T().mealL[state.meal], dm(state.date))};
+  if (back > maxBack) return {ok:false, why:T().past};
   const r = parseRange(mealTime(state.meal));
-  if (back === 0 && r && now.mins < r[0]) return {ok:false, why:`Mở đánh giá từ ${startOf(state.meal)} hôm nay.`};
+  if (back === 0 && r && now.mins < r[0]) return {ok:false, why:T().from(startOf(state.meal))};
   return {ok:true};
 }
 function renderRate(){
   const c = canRate(), rated = store.get(`rated_${state.date}_${state.meal}`), T = CUR.length ? totals() : {n:0};
-  const label = rated ? 'Gửi thêm góp ý' : `Đánh giá bữa ${state.meal.toLowerCase()}`;
-  const note = rated ? '<div class="rnote ok">✓ Anh/chị đã đánh giá bữa này. Cảm ơn góp ý!</div>' : (c.why ? `<div class="rnote">${esc(c.why)}</div>` : (c.ok ? '<div class="rnote">Mất khoảng 30 giây, không bắt buộc ghi tên.</div>' : ''));
+  const t = TX[LANG], label = rated ? t.rateMore : t.rate(t.mealL[state.meal]);
+  const note = rated ? `<div class="rnote ok">${t.rated}</div>` : (c.why ? `<div class="rnote">${esc(c.why)}</div>` : (c.ok ? `<div class="rnote">${t.rateHint}</div>` : ''));
   if (!CUR.length){ $('cta').hidden = true; $('rateR').innerHTML = ''; return; }
   $('rateR').innerHTML = `<button type="button" class="btn${rated?' ghost':''}" data-rate ${c.ok?'':'disabled'}>${label}</button>${note}`;
   $('cta').hidden = false;
-  $('cta').innerHTML = `<div class="t">${T.n?`<b><span class="kc">${T.k}</span> kcal</b>`:`<b>${dm(state.date)}</b>`}<small>${rated ? '✓ Đã đánh giá bữa này' : (c.why ? esc(c.why) : 'Chấm điểm chỉ 30 giây')}</small></div><button type="button" class="btn${rated?' ghost':''}" data-rate ${c.ok?'':'disabled'}>${label}</button>`;
+  $('cta').innerHTML = `<div class="t">${T.n?`<b><span class="kc">${T.k}</span> kcal</b>`:`<b>${dm(state.date)}</b>`}<small>${rated ? t.ratedS : (c.why ? esc(c.why) : t.rateS)}</small></div><button type="button" class="btn${rated?' ghost':''}" data-rate ${c.ok?'':'disabled'}>${label}</button>`;
 }
 function renderMeta(){
   const s = DATA.settings || {}; let h = '';
-  if (s.NOI_PHUC_VU) h += `<span>Phục vụ tại: ${esc(s.NOI_PHUC_VU)}</span>`;
-  if (s.HOTLINE) h += `<span>Góp ý nhanh cho bếp: <b>${esc(s.HOTLINE)}</b></span>`;
-  if (DEMO) h += `<span>Bản xem thử với thực đơn mẫu – đánh giá không được lưu</span>`;
+  const t = T();
+  if (s.NOI_PHUC_VU) h += `<span>${t.serveAt}: ${esc(s.NOI_PHUC_VU)}</span>`;
+  if (s.HOTLINE) h += `<span>${t.hot}: <b>${esc(s.HOTLINE)}</b></span>`;
+  if (DEMO) h += `<span>${t.demo}</span>`;
   $('meta').innerHTML = h;
 }
 
@@ -949,17 +996,27 @@ $('list').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse')
 $('sceneBox').addEventListener('click', e => { const f = e.target.closest('[data-pick]'); if (f) pick(+f.dataset.pick, true); });
 document.addEventListener('click', e => { if (e.target.closest('[data-rate]') && !e.target.closest('[data-rate]').disabled) openSheet(); });
 
+/* ---- đổi ngôn ngữ ---- */
+function renderStatic(){
+  const t = T(); document.documentElement.lang = LANG;
+  $('lang').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === LANG)));
+  $('wkTxt').textContent = t.week; $('wkBtn').setAttribute('aria-label', t.weekAria);
+  $('lTr').textContent = t.meal['Trưa']; $('lTo').textContent = t.meal['Tối'];
+}
+$('lang').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === LANG) return; LANG = b.dataset.l; store.set('lang', LANG);
+  if (DATA) render(false); else renderStatic(); if ($('wk').classList.contains('open')) renderWeek(); });
+
 /* ---- bảng cả tuần ---- */
 function renderWeek(){
   const ws = state.wkStart, ds = datesWithMenu();
-  $('wkLbl').textContent = `Thực đơn tuần ${dm(ws)} – ${dm(addD(ws,6))}`;
+  const t = T(); $('wkLbl').textContent = t.weekOf(dm(ws), dm(addD(ws,6))); $('wkHint').textContent = t.tapDay;
   $('wkPrev').disabled = !ds.some(x => x < ws); $('wkNext').disabled = !ds.some(x => x > addD(ws,6));
   let h = '';
   for (let i=0;i<7;i++){
     const d = addD(ws,i), wd = parseD(d).getUTCDay(), tr = [...new Set(itemsFor(d,'Trưa').map(x => x.name))], to = [...new Set(itemsFor(d,'Tối').map(x => x.name))];
     const same = tr.join('|') === to.join('|');
-    const li = arr => `<ul>${arr.map(n => { const it = DATA.items.find(x => x.date === d && x.name === n); return `<li>${picOf(hinhCua(it).k)}<span>${esc(n)}</span></li>`; }).join('')}</ul>`;
-    h += `<button type="button" class="wd ${d===state.date?'on':''} ${tr.length||to.length?'':'none'}" data-d="${d}"><div class="wdh"><b>${DOW_LONG[wd]}</b><span>${dm(d)}</span></div>${!tr.length && !to.length ? '<span style="font-size:12px;color:#7A6A5C">Chưa có thực đơn</span>' : same ? li(tr) : (tr.length?`<div class="sub">Trưa</div>${li(tr)}`:'')+(to.length?`<div class="sub">Tối</div>${li(to)}`:'')}</button>`;
+    const li = arr => `<ul>${arr.map(n => { const it = DATA.items.find(x => x.date === d && x.name === n); return `<li>${picOf(hinhCua(it).k)}<span>${esc(nm(it))}</span></li>`; }).join('')}</ul>`;
+    h += `<button type="button" class="wd ${d===state.date?'on':''} ${tr.length||to.length?'':'none'}" data-d="${d}"><div class="wdh"><b>${t.dowL[wd]}</b><span>${dm(d)}</span></div>${!tr.length && !to.length ? `<span style="font-size:12px;color:#7A6A5C">${t.noMenuDay}</span>` : same ? li(tr) : (tr.length?`<div class="sub">${t.meal['Trưa']}</div>${li(tr)}`:'')+(to.length?`<div class="sub">${t.meal['Tối']}</div>${li(to)}`:'')}</button>`;
   }
   $('wkg').innerHTML = h;
 }
@@ -974,19 +1031,19 @@ $('wkNext').onclick = () => { state.wkStart = addD(state.wkStart,7); renderWeek(
 let form = null;
 function starRow(name, size){ return `<div class="stars ${size||''}" data-name="${esc(name)}" role="radiogroup" aria-label="${esc(name)}">` + [1,2,3,4,5].map(n => `<button type="button" data-v="${n}" role="radio" aria-checked="false" aria-label="${n} sao">${STAR_SVG}</button>`).join('') + `</div>`; }
 function openSheet(){
-  const dishes = [...new Set(CUR.map(i => i.name))].filter(n => !/^cơm trắng$/i.test(n));
+  const t = T(), dishes = [...new Set(CUR.map(i => i.name))].filter(n => !/^cơm trắng$/i.test(n)), lbl = n => { const it = CUR.find(x => x.name === n); return it ? nm(it) : n; };
   const crit = DATA.criteria || [];
   form = { overall:0, criteria:{}, mark:{} };
   $('sheet').innerHTML = `
-    <div class="sheet-h"><div><h2>Đánh giá bữa ${state.meal.toLowerCase()}</h2><p>${DOW_LONG[parseD(state.date).getUTCDay()]}, ${dmy(state.date)}</p></div><button type="button" class="x" id="closeSheet" aria-label="Đóng">×</button></div>
-    <fieldset><legend>Anh/chị hài lòng với bữa ăn này ở mức nào?</legend><div class="big">${starRow('__overall')}<span class="say" id="say"></span></div></fieldset>
-    ${crit.length ? `<fieldset><legend>Chấm từng tiêu chí <small>(không bắt buộc)</small></legend>${crit.map(c => `<div class="crit"><span>${esc(c)}</span>${starRow(c,'sm')}</div>`).join('')}</fieldset>` : ''}
-    ${dishes.length ? `<fieldset><legend>Món ăn <small>(không bắt buộc)</small></legend><p class="chip-help">Chạm 1 lần: ngon 👍 · chạm 2 lần: chưa hài lòng 👎 · chạm lần 3: bỏ chọn</p><div class="chips">${dishes.map(d => `<button type="button" data-dish="${esc(d)}">${esc(d)}</button>`).join('')}</div></fieldset>` : ''}
-    <label class="f" for="fComment">Góp ý cho bếp <textarea id="fComment" maxlength="1000" placeholder="Món nào nên giữ, nên đổi, độ mặn nhạt, khẩu phần…"></textarea></label>
-    <div class="row2"><label class="f" for="fDept">Khoa / phòng <input id="fDept" maxlength="80" autocomplete="organization" placeholder="Không bắt buộc"></label><label class="f" for="fName">Tên <input id="fName" maxlength="80" autocomplete="name" placeholder="Không bắt buộc"></label></div>
+    <div class="sheet-h"><div><h2>${t.rate(t.mealL[state.meal])}</h2><p>${t.dowL[parseD(state.date).getUTCDay()]}, ${dmy(state.date)}</p></div><button type="button" class="x" id="closeSheet" aria-label="×">×</button></div>
+    <fieldset><legend>${t.sheetQ}</legend><div class="big">${starRow('__overall')}<span class="say" id="say"></span></div></fieldset>
+    ${crit.length ? `<fieldset><legend>${t.crit} <small>${t.opt}</small></legend>${crit.map(c => `<div class="crit"><span>${esc(t.crits[c] || c)}</span>${starRow(c,'sm')}</div>`).join('')}</fieldset>` : ''}
+    ${dishes.length ? `<fieldset><legend>${t.dishes} <small>${t.opt}</small></legend><p class="chip-help">${t.chipHelp}</p><div class="chips">${dishes.map(d => `<button type="button" data-dish="${esc(d)}" data-lbl="${esc(lbl(d))}">${esc(lbl(d))}</button>`).join('')}</div></fieldset>` : ''}
+    <label class="f" for="fComment">${t.cmt} <textarea id="fComment" maxlength="1000" placeholder="${t.cmtPh}"></textarea></label>
+    <div class="row2"><label class="f" for="fDept">${t.dept} <input id="fDept" maxlength="80" autocomplete="organization" placeholder="${t.optPh}"></label><label class="f" for="fName">${t.name} <input id="fName" maxlength="80" autocomplete="name" placeholder="${t.optPh}"></label></div>
     <div class="hp" aria-hidden="true"><label>Website <input id="fWeb" tabindex="-1" autocomplete="off"></label></div>
     <div class="err" id="err" role="alert"></div>
-    <button class="btn" type="submit" id="send">Gửi đánh giá</button>`;
+    <button class="btn" type="submit" id="send">${t.send}</button>`;
   $('fDept').value = store.get('dept') || ''; $('fName').value = store.get('name') || '';
   $('sheetBg').hidden = false; document.body.style.overflow = 'hidden';
   setTimeout(() => $('sheet').querySelector('.stars button')?.focus(), 50);
@@ -998,29 +1055,29 @@ $('sheet').addEventListener('click', e => {
   const sb = e.target.closest('.stars button');
   if (sb){ const grp = sb.parentElement, v = +sb.dataset.v, name = grp.dataset.name;
     const cur = name === '__overall' ? form.overall : (form.criteria[name] || 0), nv = (name !== '__overall' && cur === v) ? 0 : v;
-    if (name === '__overall'){ form.overall = nv; $('say').textContent = STAR_SAY[nv]; $('err').textContent = ''; } else form.criteria[name] = nv;
+    if (name === '__overall'){ form.overall = nv; $('say').textContent = T().stars[nv]; $('err').textContent = ''; } else form.criteria[name] = nv;
     grp.querySelectorAll('button').forEach(b => { b.classList.toggle('on', +b.dataset.v <= nv); b.setAttribute('aria-checked', String(+b.dataset.v === nv)); }); return; }
   const ch = e.target.closest('[data-dish]');
-  if (ch){ const d = ch.dataset.dish, nv = ((form.mark[d] || 0) + 1) % 3; form.mark[d] = nv; ch.className = nv === 1 ? 'like' : nv === 2 ? 'dislike' : ''; ch.textContent = (nv === 1 ? '👍 ' : nv === 2 ? '👎 ' : '') + d; }
+  if (ch){ const d = ch.dataset.dish, nv = ((form.mark[d] || 0) + 1) % 3; form.mark[d] = nv; ch.className = nv === 1 ? 'like' : nv === 2 ? 'dislike' : ''; ch.textContent = (nv === 1 ? '👍 ' : nv === 2 ? '👎 ' : '') + (ch.dataset.lbl || d); }
 });
 function deviceId(){ let id = store.get('dev'); if (!id){ id = Math.random().toString(36).slice(2,10); store.set('dev', id); } return id; }
 $('sheet').addEventListener('submit', async e => {
-  e.preventDefault();
+  e.preventDefault(); const t = T();
   if (!form || $('sheet').querySelector('.thanks')) return;
-  if (!form.overall){ $('err').textContent = 'Chọn số sao ở câu đầu tiên trước khi gửi.'; return; }
+  if (!form.overall){ $('err').textContent = t.needStar; return; }
   const crit = {}; for (const [k,v] of Object.entries(form.criteria)) if (v) crit[k] = v;
   const payload = { date: state.date, meal: state.meal, overall: form.overall, criteria: crit,
     liked: Object.keys(form.mark).filter(k => form.mark[k] === 1), disliked: Object.keys(form.mark).filter(k => form.mark[k] === 2),
-    comment: $('fComment').value.trim(), dept: $('fDept').value.trim(), name: $('fName').value.trim(), website: $('fWeb').value, device: deviceId() };
+    comment: $('fComment').value.trim(), dept: $('fDept').value.trim(), name: $('fName').value.trim(), website: $('fWeb').value, device: deviceId(), lang: LANG };
   store.set('dept', payload.dept); store.set('name', payload.name);
-  const btn = $('send'); btn.disabled = true; btn.textContent = 'Đang gửi…';
+  const btn = $('send'); btn.disabled = true; btn.textContent = t.sending;
   try{
     if (!DEMO){ const r = await fetch(API_URL, {method:'POST', body: JSON.stringify(payload)}); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Không gửi được'); }
     else await new Promise(r => setTimeout(r, 500));
     store.set(`rated_${state.date}_${state.meal}`, '1');
-    $('sheet').innerHTML = `<div class="thanks"><small>Đã gửi</small><h2>Cảm ơn anh/chị!</h2><p>Bếp đọc từng góp ý để điều chỉnh thực đơn những tuần sau.${DEMO ? '<br>(Bản xem thử: đánh giá không được lưu.)' : ''}</p><button type="button" class="btn" id="closeThanks">Xem lại thực đơn</button></div>`;
+    $('sheet').innerHTML = `<div class="thanks"><small>${t.sent}</small><h2>${t.thanks}</h2><p>${t.thanksP}${DEMO ? '<br>' + t.noSave : ''}</p><button type="button" class="btn" id="closeThanks">${t.back}</button></div>`;
     renderRate();
-  }catch(err){ $('err').textContent = 'Chưa gửi được: ' + err.message + '. Kiểm tra mạng rồi bấm Gửi lại.'; btn.disabled = false; btn.textContent = 'Gửi lại'; }
+  }catch(err){ $('err').textContent = t.sendErr(err.message); btn.disabled = false; btn.textContent = t.resend; }
 });
 
 /* đổi khổ màn hình (xoay máy, thu nhỏ cửa sổ) thì vẽ lại khay cho hợp */
