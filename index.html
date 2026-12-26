@@ -229,6 +229,12 @@ label.f textarea{min-height:84px;resize:vertical}
 .D .it:has(>img.ph){grid-template-columns:76px 1fr}.D .it>img.ph{width:76px;height:76px;object-fit:contain;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 .D .det .dh:has(>img.ph){grid-template-columns:104px 1fr auto}.D .det .dh>img.ph{width:104px;height:104px;object-fit:contain;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
 .wk li img.ph{width:30px;height:30px;flex:none;object-fit:contain}
+/* chuyển trang */
+#sceneBox{position:relative}#sceneBox>.ghost{position:absolute;left:0;right:0;top:0;pointer-events:none;z-index:3}
+.colL,.colR{min-width:0}@media (max-width:899px){.D{overflow-x:clip}}@media (min-width:900px){#sceneBox{overflow-x:clip;overflow-y:visible}}
+.sheet-bg{animation:shBg .26s ease both}@keyframes shBg{from{opacity:0}}
+.sheet-bg.out{opacity:0;transition:opacity .22s ease}.sheet-bg.out .sheet{transform:translateY(40px);transition:transform .22s cubic-bezier(.4,0,.8,.5)}
+@media (prefers-reduced-motion:reduce){.sheet-bg.out,.sheet-bg.out .sheet{transition:none!important}}
 .D .fg{transition:filter .35s,opacity .35s}.D .has .fg:not(.on){opacity:1;filter:brightness(.72) saturate(.85)}.D .fg.off{opacity:1;filter:brightness(.42) saturate(.4)}
 </style>
 </head>
@@ -873,7 +879,37 @@ function makePlan0(its){
 }
 
 /* ---- vẽ trang ---- */
+/* ===== Hiệu ứng chuyển trang =====
+   Đổi bữa / ngày: khay cũ trượt đi, khay mới trượt vào theo đúng chiều trước–sau. Đổi thực đơn / ngôn ngữ: mờ chuyển. */
+const EASE = 'cubic-bezier(.22,.8,.24,1)';
+let LASTV = null, TRN = [];
+const viewNow = () => ({ date: state.date, meal: state.meal, grp: state.grp || '', lang: LANG });
+const mealIdx = m => [...document.querySelectorAll('#seg [data-m]')].findIndex(b => b.dataset.m === m);
+const anim = (el, kf, o) => { if (!el || !el.animate) return null; const a = el.animate(kf, Object.assign({ easing: EASE, fill: 'backwards' }, o)); TRN.push(a); return a; };
 function render(full){
+  const a = LASTV, b = viewNow(), box = $('sceneBox');
+  const chg = a && (a.date !== b.date || a.meal !== b.meal || a.grp !== b.grp || a.lang !== b.lang);
+  if (!chg || RM || !box.firstElementChild || document.hidden){ render0(full); LASTV = viewNow(); return; }
+  TRN.forEach(x => { try { x.cancel(); } catch(e){} }); TRN = []; box.querySelectorAll('.ghost').forEach(g => g.remove());
+  const zoom = a.grp !== b.grp, dir = zoom || (a.date === b.date && a.meal === b.meal) ? 0 : a.date !== b.date ? (b.date > a.date ? 1 : -1) : (mealIdx(b.meal) > mealIdx(a.meal) ? 1 : -1);
+  const old = box.firstElementChild, ghost = old.cloneNode(true);
+  ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(n => { if (!n.closest('defs')) n.removeAttribute('id'); }); ghost.querySelectorAll('.play').forEach(n => n.classList.remove('play'));
+  ghost.classList.add('ghost'); ghost.setAttribute('aria-hidden', 'true');
+  const h0 = old.offsetHeight;
+  render0(full); LASTV = viewNow();
+  const neu = box.firstElementChild; box.appendChild(ghost); ghost.style.height = h0 + 'px';
+  /* trượt nối đuôi: cả hai khay cùng đi một quãng bằng bề ngang khung, không chồng hình */
+  const W = box.offsetWidth + 18, slide = { duration: 480, easing: 'cubic-bezier(.32,.72,.18,1)' };
+  const out = dir ? anim(ghost, [{ translate: '0 0' }, { translate: `${-dir * W}px 0` }], { ...slide, fill: 'forwards' })
+                  : anim(ghost, [{ opacity: 1, scale: 1 }, { opacity: 0, scale: zoom ? .94 : 1 }], { duration: 190, easing: 'ease-in', fill: 'forwards' });
+  const rm = () => ghost.remove(); if (out) out.onfinish = rm; setTimeout(rm, 900);
+  if (dir) anim(neu, [{ translate: `${dir * W}px 0` }, { translate: '0 0' }], slide);
+  else anim(neu, [{ opacity: 0, scale: zoom ? .94 : 1 }, { opacity: 1, scale: 1 }], { duration: 420, delay: 170 });
+  ['ttl', 'dt', 'note', 'theme'].forEach(id => anim($(id), [{ opacity: 0, translate: `${dir * 14}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 380 }));
+  ['detw', 'sum', 'flt', 'mealBox'].forEach((id, i) => anim($(id), [{ opacity: .15, translate: dir ? `${dir * 30}px 0` : '0 10px' }, { opacity: 1, translate: '0 0' }], { duration: 440, delay: i * 35 }));
+  [...document.querySelectorAll('#list .it')].slice(0, 9).forEach((el, i) => anim(el, [{ opacity: 0, translate: `${dir * 34}px 10px` }, { opacity: 1, translate: '0 0' }], { duration: 460, delay: 60 + i * 45 }));
+}
+function render0(full){
   const now = vnNow(), wd = parseD(state.date).getUTCDay(), s = DATA.settings || {};
   const t = T(); renderStatic();
   $('dt').textContent = `${LANG === 'en' ? t.kitchen : (s.TEN_BEP || t.kitchen)} · ${WIDE.matches ? (s.TEN_DON_VI ? s.TEN_DON_VI.replace(/^Bệnh viện Đa khoa Quốc tế /,'') : 'Vinmec Ocean Park 2') : 'Vinmec OCP2'} · ${t.dowL[wd]}, ${dm(state.date)}`;
@@ -1136,7 +1172,7 @@ $('wkNext').onclick = () => { state.wkStart = addD(state.wkStart,7); renderWeek(
 /* ---- phiếu đánh giá ---- */
 let form = null;
 function starRow(name, size){ return `<div class="stars ${size||''}" data-name="${esc(name)}" role="radiogroup" aria-label="${esc(name)}">` + [1,2,3,4,5].map(n => `<button type="button" data-v="${n}" role="radio" aria-checked="false" aria-label="${n} sao">${STAR_SVG}</button>`).join('') + `</div>`; }
-function openSheet(){
+function openSheet(){ clearTimeout(shT); $('sheetBg').classList.remove('out');
   const t = T(), dishes = [...new Set(CUR.map(i => i.name))].filter(n => !/^cơm trắng$/i.test(n)), lbl = n => { const it = CUR.find(x => x.name === n); return it ? nm(it) : n; };
   const crit = DATA.criteria || [];
   form = { overall:0, criteria:{}, mark:{} };
@@ -1154,7 +1190,8 @@ function openSheet(){
   $('sheetBg').hidden = false; document.body.style.overflow = 'hidden';
   setTimeout(() => $('sheet').querySelector('.stars button')?.focus(), 50);
 }
-function closeSheet(){ $('sheetBg').hidden = true; document.body.style.overflow = ''; }
+let shT = 0;
+function closeSheet(){ const bg = $('sheetBg'); document.body.style.overflow = ''; if (bg.hidden) return; if (RM){ bg.hidden = true; return; } bg.classList.add('out'); clearTimeout(shT); shT = setTimeout(() => { bg.hidden = true; bg.classList.remove('out'); }, 230); }
 $('sheetBg').addEventListener('click', e => { if (e.target.id === 'sheetBg' || e.target.id === 'closeSheet' || e.target.id === 'closeThanks') closeSheet(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ if (!$('sheetBg').hidden) closeSheet(); else if ($('wk').classList.contains('open')) closeWk(); } });
 $('sheet').addEventListener('click', e => {
