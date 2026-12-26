@@ -235,7 +235,14 @@ label.f textarea{min-height:84px;resize:vertical}
 .sheet-bg{animation:shBg .26s ease both}@keyframes shBg{from{opacity:0}}
 .sheet-bg.out{opacity:0;transition:opacity .22s ease}.sheet-bg.out .sheet{transform:translateY(40px);transition:transform .22s cubic-bezier(.4,0,.8,.5)}
 @media (prefers-reduced-motion:reduce){.sheet-bg.out,.sheet-bg.out .sheet{transition:none!important}}
-.D .fg{transition:filter .35s,opacity .35s}.D .has .fg:not(.on){opacity:1;filter:brightness(.72) saturate(.85)}.D .fg.off{opacity:1;filter:brightness(.42) saturate(.4)}
+/* khay: mọi món luôn sáng; món đang chọn nhô lên, viền sáng, bốc khói */
+.D .fg,.D .has .fg:not(.on){opacity:1;filter:none}.D .fg{transition:filter .35s}.D .fg.off{opacity:1;filter:brightness(.5) saturate(.45)}
+.D .fg .lift{transform-box:fill-box;transform-origin:50% 80%}.D .fg.on .lift{transform:translateY(-7px) scale(1.07)}
+.D .fg.on .glw{animation:glwP 2.4s ease-in-out infinite}@keyframes glwP{0%,100%{opacity:.75}50%{opacity:1}}
+.D .fxs,.D .bye{pointer-events:none;animation:fxIn .5s ease both}.D .bye{animation:fxOut .4s ease both}@keyframes fxIn{from{opacity:0}}@keyframes fxOut{to{opacity:0}}
+.D .wsp{transform-box:fill-box;transform-origin:50% 100%;animation:wsp 3s linear infinite}
+@keyframes wsp{0%{opacity:0;transform:translateY(14px) scale(.8,.45)}20%{opacity:.95}62%{opacity:.8;transform:translateY(-10px) scale(1.04,1)}100%{opacity:0;transform:translateY(-30px) scale(1.32,1.16)}}
+.D .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.3s ease-in-out infinite both}@keyframes spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(25deg)}70%{opacity:0;transform:scale(.5) rotate(45deg)}}
 </style>
 </head>
 <body>
@@ -1023,9 +1030,33 @@ function renderMeta(){
 }
 
 /* ---- chọn món: khay ↔ danh sách ---- */
+/* ===== Món đang chọn: món nóng bốc khói, món nguội / trái cây lấp lánh ===== */
+const COLD_N = /nộm|gỏi|salad|sữa chua|dưa góp|dưa hấu|trái cây|hoa quả|chuối$|thanh long|^ổi|củ đậu|rau thơm|phô mai|yakult|sinh tố|flan|nấu đông/i;
+function fxSel(i){
+  const ly = document.querySelector('#sceneBox > .scene:not(.ghost) .ly.l3 svg'); if (!ly) return;
+  const old = ly.querySelector('.fxs'); if (old && old.dataset.k === String(i)) return;
+  if (old){ old.removeAttribute('data-k'); old.classList.add('bye'); old.classList.remove('fxs'); setTimeout(() => old.remove(), 420); }
+  if (i == null || RM || !PLAN) return;
+  const hit = document.querySelector(`#sceneBox > .scene:not(.ghost) .fg[data-i="${i}"] > rect`); if (!hit) return;
+  const n = k => +hit.getAttribute(k), x = n('x'), y = n('y'), w = n('width'), h = n('height'), cx = x + w/2, by = y + h*.62;
+  const all = [...(PLAN.cells || []), ...(PLAN.bowls || []), PLAN.side].filter(Boolean), c = all.find(o => o.di === i) || {}, it = CUR[i] || {};
+  const cold = c.hot === false || !('hot' in c && c.hot) || COLD_N.test(String(it.raw || it.name || ''));
+  const g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); g.setAttribute('class', 'fxs'); g.dataset.k = i;
+  if (cold){
+    const st = (a, b, r, d) => `<path class="spk" style="animation-delay:${d}s" d="M${a} ${b-r}Q${a+r*.14} ${b-r*.14} ${a+r} ${b}Q${a+r*.14} ${b+r*.14} ${a} ${b+r}Q${a-r*.14} ${b+r*.14} ${a-r} ${b}Q${a-r*.14} ${b-r*.14} ${a} ${b-r}Z" fill="#fff"/>`;
+    g.innerHTML = st(cx-w*.3, y+h*.3, 8, 0) + st(cx+w*.27, y+h*.2, 10, .5) + st(cx+w*.06, y+h*.5, 6, 1) + st(cx-w*.1, y+h*.12, 6, 1.4) + st(cx+w*.34, y+h*.6, 6, 1.8);
+  } else {
+    /* khói vẽ sẵn (tray/steam1-3.webp): vài lớp lệch nhịp bay lên */
+    const sw = Math.min(w, h*1.35)*.86, sh = sw*1.5, P3 = [`tray/steam1.webp`, `tray/steam2.webp`, `tray/steam3.webp`];
+    const puff = (k, dx, s, dl, du) => `<image class="wsp" href="${P3[k]}" x="${(cx+dx-sw*s/2).toFixed(1)}" y="${(by-sh*s).toFixed(1)}" width="${(sw*s).toFixed(1)}" height="${(sh*s).toFixed(1)}" style="animation-delay:${dl}s;animation-duration:${du}s"/>`;
+    g.innerHTML = puff(0, -w*.16, .95, 0, 3.4) + puff(1, w*.15, 1, -1.15, 3.6) + puff(2, 0, 1.12, -2.3, 3.5);
+  }
+  ly.appendChild(g);
+}
 function show(){
   const i = state.sel, scn = document.querySelector('#app .scn');
   if (scn) scn.classList.toggle('has', i != null);
+  fxSel(i);
   document.querySelectorAll('#app [data-i]').forEach(g => g.classList.toggle('on', g.dataset.i == i));
   document.querySelectorAll('#app [data-t]').forEach(g => g.classList.toggle('on', g.dataset.t == i));
   document.querySelectorAll('#list .it').forEach(c => c.classList.toggle('on', c.dataset.it == i));
