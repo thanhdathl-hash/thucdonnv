@@ -923,10 +923,10 @@ async function load(){
     const j = await fetchMenu();
     const changed = !DATA || JSON.stringify(j.items) !== JSON.stringify(DATA.items) || JSON.stringify(j.settings) !== JSON.stringify(DATA.settings);
     writeCache(j);
-    const first = !DATA;
+    const first = !DATA, monDoi = !first && JSON.stringify(j.items) !== JSON.stringify(DATA.items);
     DATA = j; fromCache = false;
     if (first){ start(); loaderDone(); }
-    else if (changed){ start(false); toast(T().upd); }
+    else if (changed){ start(false); if (monDoi) toast(T().upd); }
   }catch(e){
     if (DATA){ if (fromCache) toast(T().offline); }
     else { $('ld').classList.add('fail'); clearInterval(LD.t); clearInterval(LD.msgT); }
@@ -1150,7 +1150,7 @@ const bvN = o => LANG === 'en' ? o.en : o.vi;
 const bvPic = o => { const s = imgOf({name:o.vi}); return s ? `<img src="img/${s}.webp" alt="" decoding="async">` : ''; };
 function bvOpen(){
   const p = bvData(); if (!p) return; const t = T(), el = $('bv'), hl = {k:'lacquer_d'};
-  BV.pick = ''; BV.sent = false; BV.from = document.activeElement;
+  if (el.hidden) BV.from = document.activeElement; BV.p = p; BV.pick = ''; BV.sent = false;
   const tr = (q, c) => `<svg viewBox="0 0 400 285" aria-hidden="true" class="${c}"><image ${q} x="-44.4" y="-45.8" width="488.8" height="355.6"/></svg>`;
   const hot = o => !COLD_N.test(o.vi), st = o => hot(o) ? `<span class="st">${[`tray/steam1.webp`,`tray/steam2.webp`,`tray/steam3.webp`].map(u => `<img src="${u}" alt="">`).join('')}</span>` : '';
   const bowl = (o, k) => `<button type="button" tabindex="-1" aria-hidden="true" class="bvb ${k}" data-bv="${k}"><span class="sh"></span>${bvPic(o)}${st(o)}<span class="tag">${t.bvTag}</span></button>`;
@@ -1163,7 +1163,7 @@ function bvOpen(){
 }
 function bvClose(){
   const el = $('bv'); if (el.hidden) return; cancelAnimationFrame(BV.raf); document.body.style.overflow = '';
-  const p = bvData(); if (p && !BV.sent) store.set('bau_nghi', p.id + '|' + iso(new Date()));
+  const p = BV.p; if (p && !BV.sent) store.set('bau_nghi', p.id + '|' + iso(new Date()));
   const end = () => { el.hidden = true; el.innerHTML = ''; }; if (RM) end(); else { el.classList.add('out'); setTimeout(end, 280); }
   bvTeaser(); if (BV.from && BV.from.focus) BV.from.focus({preventScroll:true});
 }
@@ -1174,7 +1174,7 @@ function bvPick(k){
   el.style.setProperty('--lx', k === 'a' ? '72%' : k === 'b' ? '28%' : '50%'); $('bvSend').disabled = false;
 }
 async function bvSend(){
-  const p = bvData(), t = T(), b = $('bvSend'); if (!BV.pick || BV.sent) return; b.disabled = true; b.textContent = t.bvW; const old = $('bv').querySelector('.loi'); if (old) old.remove();
+  const p = BV.p, t = T(), b = $('bvSend'); if (!BV.pick || BV.sent) return; b.disabled = true; b.textContent = t.bvW; const old = $('bv').querySelector('.loi'); if (old) old.remove();
   try {
     if (!DEMO){ const r = await fetch(API_URL, {method:'POST', body: JSON.stringify({loai:'binhchon', ma:p.id, chon:BV.pick, device:deviceId(), lang:LANG})}); const j = await r.json(); if (j.dong){ DATA.settings.BAU_MA = ''; $('bvP').textContent = t.bvDg; $('bvC').innerHTML = `<button type="button" class="btn" data-bvx>${t.bvD}</button>`; return; } if (!j.ok) throw new Error(j.error || ''); }
     store.set('bau_' + p.id, BV.pick); BV.sent = true;
@@ -1200,8 +1200,8 @@ $('bv').addEventListener('keydown', e => {
 function bvTeaser(){ const p = bvData(), h = $('bvM'); if (!h) return; h.innerHTML = p && !store.get('bau_' + p.id) ? `<button type="button" class="bvm" data-bvo><span class="p">${bvPic(p.a)}${bvPic(p.b)}</span><span class="t"><b>${T().bvM}</b>${T().bvH}</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg></button>` : ''; }
 document.addEventListener('click', e => { if (e.target.closest('[data-bvo]')) bvOpen(); });
 let bvHen = false;
-function bvAuto(){ bvTeaser(); if (bvHen) return; const p = bvData(); if (!p) return; bvHen = true; if (store.get('bau_' + p.id) || store.get('bau_nghi') === p.id + '|' + iso(new Date())) return;
-  const w = () => { if (!$('ld').classList.contains('done') || !$('sheetBg').hidden || $('wk').classList.contains('open') || document.hidden) return setTimeout(w, 500); setTimeout(() => { if ($('sheetBg').hidden && $('bv').hidden) bvOpen(); }, 1600); }; w(); }
+function bvAuto(){ bvTeaser(); if (!$('bv').hidden && !BV.sent && BV.p){ const q = bvData(); if (!q) bvClose(); else if (JSON.stringify([q.id,q.a,q.b]) !== JSON.stringify([BV.p.id,BV.p.a,BV.p.b])) bvOpen(); } if (bvHen) return; const p = bvData(); if (!p) return; bvHen = true; if (store.get('bau_' + p.id) || store.get('bau_nghi') === p.id + '|' + iso(new Date())) return;
+  const w = () => { if (fromCache || !$('ld').classList.contains('done') || !$('sheetBg').hidden || $('wk').classList.contains('open') || document.hidden) return setTimeout(w, 500); setTimeout(() => { const q = bvData(); if (q && !store.get('bau_' + q.id) && store.get('bau_nghi') !== q.id + '|' + iso(new Date()) && $('sheetBg').hidden && $('bv').hidden) bvOpen(); }, 1600); }; w(); }
 function renderMeta(){
   const s = DATA.settings || {}; let h = '';
   const t = T();
