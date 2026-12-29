@@ -256,6 +256,25 @@ label.f textarea{min-height:84px;resize:vertical}
 .D .wsp{transform-box:fill-box;transform-origin:50% 100%;animation:wsp 3s linear infinite}
 @keyframes wsp{0%{opacity:0;transform:translateY(14px) scale(.8,.45)}20%{opacity:.95}62%{opacity:.8;transform:translateY(-10px) scale(1.04,1)}100%{opacity:0;transform:translateY(-30px) scale(1.32,1.16)}}
 .D .spk{transform-box:fill-box;transform-origin:center;animation:spk 2.3s ease-in-out infinite both}@keyframes spk{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(25deg)}70%{opacity:0;transform:scale(.5) rotate(45deg)}}
+
+/* ===== Bếp đã nghe ===== */
+.ng{margin:6px 14px 12px;padding:16px 14px 14px;background:var(--card);border:1px solid var(--sand);border-radius:18px;scroll-margin-top:150px}
+.ng h3{font:600 20px/1.15 "Lora",Georgia,serif;margin:0;color:var(--co)}.ng .ngs{margin:3px 0 12px;font-size:12.5px;color:var(--mu)}.ng .ngs b{color:var(--co)}
+.ng ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.ng .say,.ng .do{position:relative;max-width:88%;width:fit-content;padding:9px 12px;border-radius:16px;font-size:14px;line-height:1.4}
+.ng .say{background:var(--ng1);color:var(--co);border-bottom-left-radius:5px}
+.ng .do{margin:6px 0 0 auto;background:var(--ng2);color:var(--ng2t);border-bottom-right-radius:5px}
+.ng .k{display:block;font-size:11px;font-weight:600;margin-bottom:2px;opacity:.82}.ng .do .k{display:flex;align-items:center;gap:5px}.ng .do .k svg{flex:none}
+.ng .nt{display:flex;align-items:center;gap:5px;margin:5px 0 0 4px;font-size:12px;font-weight:600;color:var(--ng2t)}
+.ng .kh{margin-top:16px;padding-top:13px;border-top:1px solid var(--sand)}.ng .kh>b{display:block;font-size:13px;margin-bottom:9px;color:var(--co)}
+.ng .kr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ng .kr div{text-align:center;font-size:12px;line-height:1.3;font-weight:600;color:var(--co)}.ng .kr img{display:block;width:74px;height:74px;object-fit:contain;margin:0 auto 4px}.ng .kr span{display:block;font-weight:500;font-size:11.5px;color:var(--mu)}
+.ng .more{display:block;margin:12px auto 0;border:0;background:none;color:var(--co);font-weight:600;font-size:13px;padding:10px 14px;min-height:44px;text-decoration:underline;text-underline-offset:3px}
+.ng .emp{margin:0;font-size:14px;color:var(--mu);line-height:1.5}
+.ngt{display:flex;align-items:center;gap:9px;width:calc(100% - 28px);margin:2px 14px 10px;padding:10px 13px;min-height:44px;text-align:left;background:var(--ng2);color:var(--ng2t);border:0;border-radius:14px;font-size:13px;line-height:1.35}
+.ngt span{flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ngt svg{flex:none}
+.ng button:focus-visible,.ngt:focus-visible{outline:3px solid var(--ng2t);outline-offset:2px}
+@media (min-width:900px){.ng{margin:14px 0 4px;padding:18px 20px 18px}.ng .say,.ng .do{max-width:78%}.ngt{display:none}}
+.D{--ng1:#F4ECDF;--ng2:#E1EFE3;--ng2t:#1F4A2A}
 </style>
 </head>
 <body>
@@ -280,8 +299,8 @@ label.f textarea{min-height:84px;resize:vertical}
     <div class="days" id="days" role="group" aria-label="Chọn ngày"></div>
   </nav>
   <main class="wrap">
-    <div class="colL"><div id="theme"></div><div id="sceneBox"></div><div class="detw" id="detw"></div><div class="meal" id="mealBox"></div></div>
-    <div class="colR"><div id="sum"></div><div class="flt" id="flt"></div><div class="list" id="list"></div><div class="rateR" id="rateR"></div><div class="sign" id="sign"></div><div class="meta" id="meta"></div></div>
+    <div class="colL"><div id="theme"></div><div id="sceneBox"></div><div id="ngT"></div><div class="detw" id="detw"></div><div class="meal" id="mealBox"></div></div>
+    <div class="colR"><div id="sum"></div><div class="flt" id="flt"></div><div class="list" id="list"></div><div class="rateR" id="rateR"></div><div id="nghe"></div><div class="sign" id="sign"></div><div class="meta" id="meta"></div></div>
   </main>
   <div class="cta lg" id="cta" hidden></div>
 </div>
@@ -953,7 +972,7 @@ function render0(full){
   if (!PLAN){
     $('sceneBox').innerHTML = `<div class="nomenu"><b>${t.nomenuT}</b>${t.nomenu(t.mealL[state.meal], dm(state.date))}</div>`;
     ['sum','flt','list','detw','mealBox','sign'].forEach(id => $(id).innerHTML = '');
-    renderRate(); renderMeta(); return;
+    renderRate(); renderNghe(); renderMeta(); return;
   }
   const star = CUR.find(i => i.star);
   $('sceneBox').innerHTML = `<div class="scene" id="scene">${gyroHTML()}${star ? `<button type="button" class="feat lg" data-pick="${CUR.indexOf(star)}">${ICO.star}<span>${t.star} · ${esc(nm(star))}</span></button>` : ''}${sceneLayers(!WIDE.matches, PLAN)}</div>
@@ -961,7 +980,7 @@ function render0(full){
   renderSum(); renderFilters(); renderList();
   $('sign').textContent = LANG === 'en' ? (s.LOI_CHAO_EN || t.sign) : (s.LOI_CHAO || t.sign);
   if (WIDE.matches){ const st = CUR.findIndex(i => i.star); const d0 = st >= 0 ? st : (PLAN.cells[3] || PLAN.cells[4] || {}).di; if (d0 != null) state.lock = state.sel = d0; }
-  renderRate(); renderMeta(); bindScene(); show(); applyFilter(); gyroBtn();
+  renderRate(); renderNghe(); renderMeta(); bindScene(); show(); applyFilter(); gyroBtn();
   if (full !== false) play();
 }
 function renderSeg(){
@@ -1043,6 +1062,35 @@ function renderRate(){
   $('cta').hidden = false;
   $('cta').innerHTML = `<div class="t">${T.n?`<b><span class="kc">${T.k}</span> kcal</b>`:`<b>${dm(state.date)}</b>`}<small>${rated ? t.ratedS : (c.why ? esc(c.why) : t.rateS)}</small></div><button type="button" class="btn${rated?' ghost':''}" data-rate ${c.ok?'':'disabled'}>${label}</button>`;
 }
+/* ===== Bếp đã nghe: góp ý và việc bếp đã làm, bếp nhập trong tab BepDaNghe ===== */
+Object.assign(TX.vi, {ngT:'Bếp đã nghe', ngN:n=>`<b>${n}</b> lượt chấm trong 30 ngày qua`, ngD:d=>` · trung bình <b>${d}</b>/5`, ngSay:'Anh chị góp ý', ngC:n=>` · ${n} lần`, ngDo:{done:'Bếp đã làm',doing:'Bếp đang làm',re:'Bếp trả lời',ok:'Bếp đã ghi nhận'}, ngGo:n=>`${n} lượt chấm trong 30 ngày qua, xem góp ý được nhắc nhiều`, ngK:'Được khen nhiều', ngL:n=>`${n} lượt khen`, ngM:n=>`Xem thêm ${n} góp ý`, ngE:'Bếp đọc từng góp ý. Việc đã sửa theo lời anh chị sẽ hiện ở đây.'});
+Object.assign(TX.en, {ngT:'You said, we did', ngN:n=>`<b>${n}</b> ratings in the last 30 days`, ngD:d=>` · average <b>${d}</b>/5`, ngSay:'You said', ngC:n=>` · ${n} times`, ngDo:{done:'We did',doing:'We are working on',re:'Our reply',ok:'Noted by the kitchen'}, ngGo:n=>`${n} ratings in the last 30 days. See what was raised most`, ngK:'Most praised', ngL:n=>`${n} likes`, ngM:n=>`Show ${n} more`, ngE:'The kitchen reads every comment. Changes made because of your feedback will appear here.'});
+let NG_ALL = false;
+const NG_OK = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.6l3.2 3.2L13 4.8"/></svg>';
+const NG_RUN = '<svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.6"/><path d="M8 5v3.2l2 1.4"/></svg>';
+function ngData(){
+  const s = DATA.settings || {}, G = {noitru:'nội trú', annhien:'an nhiên'}[state.grp];
+  const rows = String(s.NGHE_VIEC || '').split('##').map(r => r.split('||').map(x => x.trim())).filter(r => r[1]);
+  return { n:Number(s['NGHE_LUOT' + (G ? '_' + state.grp.toUpperCase() : '')] || 0), d:String(s['NGHE_DIEM' + (G ? '_' + state.grp.toUpperCase() : '')] || '').trim(),
+    v:rows.filter(r => !G || !r[0] || /tất cả/i.test(r[0]) || r[0].normalize('NFC').toLowerCase().includes(G)).sort((a,b) => !a[2] - !b[2]),
+    k:String(s['NGHE_KHEN' + (G ? '_' + state.grp.toUpperCase() : '')] || '').split('##').map(x => x.split('||')).filter(x => x[0] && Number(x[1]) > 1).slice(0,3) };
+}
+function renderNghe(){
+  const t = T(), g = ngData(), en = LANG === 'en', say = r => en && r[6] ? r[6] : r[1], act = r => en && r[7] ? r[7] : r[2], st = r => !r[2] ? 'ok' : /đang/i.test(r[3] || '') ? 'doing' : /đã/i.test(r[3] || '') ? 'done' : 're', ic = r => st(r) === 'doing' ? NG_RUN : NG_OK;
+  const top = g.v[0], show = NG_ALL ? g.v : g.v.slice(0,3), rest = g.v.length - show.length;
+  const line = top && (top[2] ? esc(act(top)) : g.n >= 5 ? t.ngGo(g.n) : '');
+  $('ngT').innerHTML = line ? `<button type="button" class="ngt" data-ng="go">${ic(top)}<span><b>${t.ngT}:</b> ${line}</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>` : '';
+  const pic = x => { const s = IMG[x.normalize('NFC').toLowerCase().trim()]; return s ? `<img src="img/${s}.webp" alt="" loading="lazy" decoding="async">` : ''; };
+  const nk = x => { const it = CUR.find(i => i.name === x); return it ? nm(it) : x; };
+  $('nghe').innerHTML = `<section class="ng" id="ngBox" aria-labelledby="ngH"><h3 id="ngH">${t.ngT}</h3>${g.n >= 5 ? `<p class="ngs">${t.ngN(g.n)}${g.d ? t.ngD(esc(en ? g.d : g.d.replace('.', ','))) : ''}</p>` : '<p class="ngs" style="margin-bottom:6px"></p>'}
+   ${g.v.length ? `<ul>${show.map(r => `<li><div class="say"><span class="k">${t.ngSay}${Number(r[5]) > 1 ? t.ngC(Number(r[5])) : ''}</span>${esc(say(r))}</div>${r[2] ? `<div class="do"><span class="k">${ic(r)}${t.ngDo[st(r)]}${r[4] ? ' · ' + esc(r[4]) : ''}</span>${esc(act(r))}</div>` : `<p class="nt">${NG_OK}${t.ngDo.ok}</p>`}</li>`).join('')}</ul>${rest > 0 ? `<button type="button" class="more" data-ng="all">${t.ngM(rest)}</button>` : ''}` : `<p class="emp">${t.ngE}</p>`}
+   ${g.k.length ? `<div class="kh"><b>${t.ngK}</b><div class="kr">${g.k.map(x => `<div>${pic(x[0])}${esc(nk(x[0]))}<span>${t.ngL(Number(x[1]))}</span></div>`).join('')}</div></div>` : ''}
+   </section>`;
+  if (WIDE.matches) $('mealBox').after($('nghe')); else $('sign').before($('nghe'));
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-ng]'); if (!b) return;
+  if (b.dataset.ng === 'all'){ NG_ALL = true; renderNghe(); $('ngBox').querySelectorAll('li')[3]?.scrollIntoView({block:'nearest'}); }
+  else $('ngBox').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); });
 function renderMeta(){
   const s = DATA.settings || {}; let h = '';
   const t = T();
