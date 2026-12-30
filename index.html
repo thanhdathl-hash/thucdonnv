@@ -784,6 +784,7 @@ sceneLayers=(mob,P)=>sceneTray(mob,P);
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store = { get(k){ try { return localStorage.getItem('tdnv_'+k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem('tdnv_'+k, v); } catch(e){} } };
+['dept','name'].forEach(k => { try { localStorage.removeItem('tdnv_'+k); } catch(e){} });
 const DEMO = /[?&]demo=1/.test(location.search) || !API_URL;
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const WIDE = matchMedia('(min-width: 900px)');
@@ -802,7 +803,7 @@ const TX = {
   rate:m=>'Đánh giá bữa '+m, rateMore:'Gửi thêm góp ý', rated:'✓ Anh/chị đã đánh giá bữa này. Cảm ơn góp ý!', ratedS:'✓ Đã đánh giá bữa này', rateHint:'Mất khoảng 30 giây, không bắt buộc ghi tên.', rateS:'Chấm điểm chỉ 30 giây',
   serveAt:'Phục vụ tại', hot:'Góp ý nhanh cho bếp', demo:'Bản xem thử với thực đơn mẫu – đánh giá không được lưu', upd:'Thực đơn vừa được bếp cập nhật', offline:'Chưa có mạng – đang xem thực đơn đã lưu trên máy',
   sheetQ:'Anh/chị hài lòng với bữa ăn này ở mức nào?', crit:'Chấm từng tiêu chí', opt:'(không bắt buộc)', dishes:'Món ăn', chipHelp:'Chạm 1 lần: ngon 👍 · chạm 2 lần: chưa hài lòng 👎 · chạm lần 3: bỏ chọn',
-  cmt:'Góp ý cho bếp', cmtPh:'Món nào nên giữ, nên đổi, độ mặn nhạt, khẩu phần…', dept:'Khoa / phòng', name:'Tên', optPh:'Không bắt buộc', send:'Gửi đánh giá', sending:'Đang gửi…', resend:'Gửi lại', needStar:'Chọn số sao ở câu đầu tiên trước khi gửi.', sendErr:e=>'Chưa gửi được: '+e+'. Kiểm tra mạng rồi bấm Gửi lại.',
+  cmt:'Góp ý cho bếp', cmtPh:'Món nào nên giữ, nên đổi, độ mặn nhạt, khẩu phần…', send:'Gửi đánh giá', sending:'Đang gửi…', resend:'Gửi lại', needStar:'Chọn số sao ở câu đầu tiên trước khi gửi.', sendErr:e=>'Chưa gửi được: '+e+'. Kiểm tra mạng rồi bấm Gửi lại.',
   stars:['','Rất không hài lòng','Chưa hài lòng','Bình thường','Hài lòng','Rất hài lòng'], sent:'Đã gửi', thanks:'Cảm ơn anh/chị!', thanksP:'Bếp đọc từng góp ý để điều chỉnh thực đơn những tuần sau.', noSave:'(Bản xem thử: đánh giá không được lưu.)', back:'Xem lại thực đơn',
   ld:['Đang lấy thực đơn hôm nay…','Bếp đang bày món vào khay…','Hâm nóng canh…','Sắp xong rồi!'], ldErrT:'Chưa tải được thực đơn', ldErr:'Kiểm tra kết nối mạng rồi thử lại.', retry:'Thử lại', ldB:'Bếp · Vinmec OCP2',
   crits:{}, al:{}, cat:{} },
@@ -818,7 +819,7 @@ const TX = {
   rate:m=>'Rate '+m, rateMore:'Add more feedback', rated:'✓ You have rated this meal. Thank you!', ratedS:'✓ You rated this meal', rateHint:'Takes about 30 seconds. Your name is optional.', rateS:'Rate in 30 seconds',
   serveAt:'Served at', hot:'Kitchen hotline', demo:'Preview with a sample menu – ratings are not saved', upd:'The kitchen just updated the menu', offline:'Offline – showing the menu saved on this device',
   sheetQ:'How satisfied are you with this meal?', crit:'Rate each aspect', opt:'(optional)', dishes:'Dishes', chipHelp:'Tap once: liked 👍 · twice: not happy 👎 · three times: clear',
-  cmt:'Comments for the kitchen', cmtPh:'What to keep, what to change, seasoning, portion…', dept:'Department', name:'Name', optPh:'Optional', send:'Send rating', sending:'Sending…', resend:'Send again', needStar:'Please choose a star rating first.', sendErr:e=>'Could not send: '+e+'. Check your connection and try again.',
+  cmt:'Comments for the kitchen', cmtPh:'What to keep, what to change, seasoning, portion…', send:'Send rating', sending:'Sending…', resend:'Send again', needStar:'Please choose a star rating first.', sendErr:e=>'Could not send: '+e+'. Check your connection and try again.',
   stars:['','Very dissatisfied','Dissatisfied','Okay','Good','Excellent'], sent:'Sent', thanks:'Thank you!', thanksP:'The kitchen reads every comment to improve the coming weeks’ menus.', noSave:'(Preview: ratings are not saved.)', back:'Back to the menu',
   ld:["Fetching today's menu…",'Plating the tray…','Warming the soup…','Almost ready!'], ldErrT:'Could not load the menu', ldErr:'Check your connection and try again.', retry:'Try again', ldB:'Kitchen · Vinmec OCP2',
   crits:{'Hương vị':'Taste','Đa dạng món':'Variety','Định lượng':'Portion size','Nhiệt độ món ăn':'Food temperature','Vệ sinh':'Hygiene','Thái độ phục vụ':'Staff attitude'},
@@ -1395,11 +1396,9 @@ function openSheet(){ clearTimeout(shT); $('sheetBg').classList.remove('out');
     ${crit.length ? `<fieldset><legend>${t.crit} <small>${t.opt}</small></legend>${crit.map(c => `<div class="crit"><span>${esc(t.crits[c] || c)}</span>${starRow(c,'sm')}</div>`).join('')}</fieldset>` : ''}
     ${dishes.length ? `<fieldset><legend>${t.dishes} <small>${t.opt}</small></legend><p class="chip-help">${t.chipHelp}</p><div class="chips">${dishes.map(d => `<button type="button" data-dish="${esc(d)}" data-lbl="${esc(lbl(d))}">${esc(lbl(d))}</button>`).join('')}</div></fieldset>` : ''}
     <label class="f" for="fComment">${t.cmt} <textarea id="fComment" maxlength="1000" placeholder="${t.cmtPh}"></textarea></label>
-    <div class="row2"><label class="f" for="fDept">${t.dept} <input id="fDept" maxlength="80" autocomplete="organization" placeholder="${t.optPh}"></label><label class="f" for="fName">${t.name} <input id="fName" maxlength="80" autocomplete="name" placeholder="${t.optPh}"></label></div>
     <div class="hp" aria-hidden="true"><label>Website <input id="fWeb" tabindex="-1" autocomplete="off"></label></div>
     <div class="err" id="err" role="alert"></div>
     <button class="btn" type="submit" id="send">${t.send}</button>`;
-  $('fDept').value = store.get('dept') || ''; $('fName').value = store.get('name') || '';
   $('sheetBg').hidden = false; document.body.style.overflow = 'hidden';
   setTimeout(() => $('sheet').querySelector('.stars button')?.focus(), 50);
 }
@@ -1424,8 +1423,7 @@ $('sheet').addEventListener('submit', async e => {
   const crit = {}; for (const [k,v] of Object.entries(form.criteria)) if (v) crit[k] = v;
   const payload = { date: state.date, meal: state.meal, overall: form.overall, criteria: crit,
     liked: Object.keys(form.mark).filter(k => form.mark[k] === 1), disliked: Object.keys(form.mark).filter(k => form.mark[k] === 2),
-    comment: $('fComment').value.trim(), dept: $('fDept').value.trim(), name: $('fName').value.trim(), website: $('fWeb').value, device: deviceId(), lang: LANG };
-  store.set('dept', payload.dept); store.set('name', payload.name);
+    comment: $('fComment').value.trim(), website: $('fWeb').value, device: deviceId(), lang: LANG };
   const btn = $('send'); btn.disabled = true; btn.textContent = t.sending;
   try{
     if (!DEMO){ const r = await fetch(API_URL, {method:'POST', body: JSON.stringify(payload)}); const j = await r.json(); if (!j.ok) throw new Error(j.error || 'Không gửi được'); }
